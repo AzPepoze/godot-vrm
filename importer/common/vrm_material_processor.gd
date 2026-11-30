@@ -6,6 +6,15 @@ const VRMLogger = preload("../../core/logger.gd")
 const mtoon_shader_base_path: String = "res://addons/mtoon/mtoon"
 
 
+const SKIN_MATERIAL_TAG: String = "SKIN"
+
+
+# The warm shade-edge band fakes skin light bleed, so it stays off other surfaces.
+static func _apply_shade_edge(new_mat: ShaderMaterial, material_name: String) -> void:
+    if not material_name.to_upper().contains(SKIN_MATERIAL_TAG):
+        _assign_property(new_mat, "_ShadeEdgeMask", 0.0)
+
+
 static func _m_to_cm(cm: float) -> float:
     return cm * 100.0
 
@@ -219,6 +228,7 @@ static func process_vrm_material_v1(
         if outline_mat != null:
             outline_mat.render_priority = 0
 
+    _apply_shade_edge(new_mat, new_mat.resource_name)
     return new_mat
 
 
@@ -386,4 +396,5 @@ static func process_vrm_material_v0(
     if blend_mode == 1:
         _assign_property(new_mat, "_AlphaCutoutEnable", 1.0)
 
+    _apply_shade_edge(new_mat, new_mat.resource_name)
     return new_mat
