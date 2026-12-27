@@ -10,13 +10,18 @@ var spring_bone_controller: Node3D:
         spring_bone_controller = value
         _sync_all_arrays()
 
+var _pulled_props: Dictionary[StringName, bool] = {}
+var _syncing: bool = false
+
 
 func _sync_all_arrays() -> void:
     if not spring_bone_controller:
         return
+    _syncing = true
     spring_bones = _sync_from_controller(&"spring_bones", spring_bones)
     collider_groups = _sync_from_controller(&"collider_groups", collider_groups)
     collider_library = _sync_from_controller(&"collider_library", collider_library)
+    _syncing = false
 
 
 func _sync_from_controller(prop: StringName, parent_val: Array) -> Array:
@@ -24,6 +29,7 @@ func _sync_from_controller(prop: StringName, parent_val: Array) -> Array:
     if not (child_val is Array):
         return parent_val
     if parent_val.is_empty() and not child_val.is_empty():
+        _set_pulled(prop, true)
         return child_val
     if not parent_val.is_empty() and child_val.is_empty():
         spring_bone_controller.set(prop, parent_val)
@@ -33,14 +39,31 @@ func _sync_from_controller(prop: StringName, parent_val: Array) -> Array:
 
 
 func _sync_to_controller(prop: StringName, value: Array) -> Array:
+    if _syncing:
+        return value
     if not spring_bone_controller:
+        _set_pulled(prop, false)
         return value
     var child_val = spring_bone_controller.get(prop)
     if child_val is Array and not child_val.is_empty() and value.is_empty():
+        _set_pulled(prop, true)
         return child_val
+    _set_pulled(prop, false)
     if spring_bone_controller.get(prop) != value:
         spring_bone_controller.set(prop, value)
     return value
+
+
+func _set_pulled(prop: StringName, pulled: bool) -> void:
+    if _pulled_props.get(prop, false) == pulled:
+        return
+    _pulled_props[prop] = pulled
+    notify_property_list_changed()
+
+
+func _validate_property(property: Dictionary) -> void:
+    if _pulled_props.get(StringName(property["name"]), false):
+        property["usage"] &= ~PROPERTY_USAGE_STORAGE
 
 
 @export var vrm_meta: Resource
