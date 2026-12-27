@@ -8,6 +8,7 @@ on:
 
 permissions:
      contents: write
+     statuses: write
 
 jobs:
      build:
@@ -79,7 +80,7 @@ jobs:
                       if-no-files-found: error
 
      update:
-          if: github.actor != 'github-actions[bot]'
+          if: github.actor != 'github-actions[bot]' && github.ref == 'refs/heads/main'
           name: Commit and Update Branches
           needs: build
           runs-on: ubuntu-latest
@@ -114,8 +115,8 @@ jobs:
                       git add addons/vrm/bin/
                       git commit -m "Auto-update compiled binaries" || echo "No changes"
                       git push origin main
-                      
-                      git subtree split -P addons/vrm -b vrm-split
-                      git push -f origin vrm-split:vrm
-                      git subtree split -P addons/mtoon -b mtoon-split
-                      git push -f origin mtoon-split:mtoon
+
+               - name: Push vrm and mtoon branches
+                 env:
+                      GH_TOKEN: ${{ github.token }}
+                 run: bash .github/scripts/push_addon_branches.sh

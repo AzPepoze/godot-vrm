@@ -8,9 +8,11 @@ on:
 
 permissions:
      contents: write
+     statuses: write
 
 jobs:
      split:
+          if: github.ref == 'refs/heads/main'
           runs-on: ubuntu-latest
           steps:
                - name: Checkout
@@ -19,10 +21,6 @@ jobs:
                       fetch-depth: 0
 
                - name: Push vrm and mtoon branches
-                 run: |
-                      git config user.name "github-actions[bot]"
-                      git config user.email "github-actions[bot]@users.noreply.github.com"
-                      for addon in vrm mtoon; do
-                           commit=$(git subtree split --prefix=addons/$addon HEAD 2>/dev/null)
-                           git push --force origin "$commit:refs/heads/$addon"
-                      done
+                 env:
+                      GH_TOKEN: ${{ github.token }}
+                 run: bash .github/scripts/push_addon_branches.sh

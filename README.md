@@ -94,7 +94,7 @@ git submodule add -b vrm https://github.com/AzPepoze/godot-vrm addons/vrm
 git submodule add -b mtoon https://github.com/AzPepoze/godot-vrm addons/mtoon
 ```
 
-The `vrm` and `mtoon` branches are updated automatically from `main`.
+The `vrm` and `mtoon` branches are updated automatically from `main`. They are locked: a push from anyone else is refused, so make changes on `dev`.
 
 ### Method 3: Manual Install
 
