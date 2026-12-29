@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Sends a released version to the Godot Asset Library. A moderator there approves it.
-# Usage: update_asset_library.sh <tag>. Needs GODOT_ASSET_LIB_USER and GODOT_ASSET_LIB_PASSWORD.
+# Usage: update_asset_library.sh <tag> | --check-login. Needs GODOT_ASSET_LIB_USER and GODOT_ASSET_LIB_PASSWORD.
 set -euo pipefail
 
 # ============================
 # Config
 # ============================
 
-readonly TAG="${1:?usage: update_asset_library.sh <tag>}"
+readonly TAG="${1:?usage: update_asset_library.sh <tag> | --check-login}"
 readonly VERSION="${TAG#v}"
 readonly ASSET_ID="${ASSET_ID:-5222}"
 readonly API="${ASSET_LIBRARY_API:-https://godotengine.org/asset-library/api}"
@@ -82,6 +82,11 @@ build_edit() {
 main() {
     if [ -z "${GODOT_ASSET_LIB_USER:-}" ] || [ -z "${GODOT_ASSET_LIB_PASSWORD:-}" ]; then
         echo "::warning::Asset Library not updated: its login is not set in the repository secrets"
+        return
+    fi
+    if [ "$TAG" = "--check-login" ]; then
+        log_in >/dev/null
+        echo "::notice::The Asset Library login works"
         return
     fi
 
