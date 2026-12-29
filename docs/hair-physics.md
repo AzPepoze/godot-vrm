@@ -38,9 +38,6 @@ When a model is imported, its colliders are fitted to its mesh:
 
 The model's own colliders are kept, so you can switch back at any time.
 
-> [!IMPORTANT]
-> A model imported before 2.7.0 has no fitted colliders yet. Select its `.vrm` file, open the **Import** dock and click **Reimport**.
-
 ## Settings
 
 | Where | Setting | Default | What it does |

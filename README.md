@@ -80,6 +80,9 @@ git submodule update --remote addons/vrm
 git submodule update --remote addons/mtoon
 ```
 
+> [!IMPORTANT]
+> **Coming from a version before 2.7.0?** Import your models again, so their colliders fit the body: select each `.vrm` file, open the **Import** dock and click **Reimport**.
+
 ## See the colliders
 
 Colliders are the invisible shapes that keep hair out of the body. To see them in the 3D viewport:
