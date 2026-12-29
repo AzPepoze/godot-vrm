@@ -9,9 +9,15 @@ const MIN_BONE_VERTICES := 12
 const JOIN_DISTANCE_RATIO := 2.0
 const MIN_AXIS_LENGTH := 0.001
 const HEAD_BONE_NAMES := ["Head", "Neck", "LeftEye", "RightEye"]
+const CHEST_BONE_NAMES := ["UpperChest", "Chest"]
+const SIDES := ["Left", "Right"]
+# A shoulder is thinner than the sleeve, so its shape stays between these shares of the arm's radius.
+const BRIDGE_MIN_ARM_RATIO := 0.5
+const BRIDGE_MAX_ARM_RATIO := 1.0
 
 
-# Shapes are dictionaries: start, end (equal for a sphere), radius, is_capsule, template (author VRMCollider).
+# Shapes are dictionaries: start, end (equal for a sphere), radius, is_capsule and
+# template (the author's VRMCollider).
 static func fit(
     collider_groups: Array[VRMColliderGroup], spring_bones: Array, skeleton: Skeleton3D, root: Node
 ) -> void:
@@ -30,6 +36,8 @@ static func fit(
     for cg in collider_groups:
         if cg != null:
             cg.fitted_colliders = _fit_group(cg, skeleton, vertices_by_bone, bone_map)
+    for side in SIDES:
+        _bridge_shoulder(side, collider_groups, spring_bones, skeleton, vertices_by_bone, bone_map)
 
 
 # ============================
@@ -165,6 +173,13 @@ static func _humanoid_name(bone_name: String, bone_map: BoneMap) -> String:
     return String(profile_name)
 
 
+static func _skeleton_bone(humanoid_name: String, skeleton: Skeleton3D, bone_map: BoneMap) -> int:
+    var bone := skeleton.find_bone(humanoid_name)
+    if bone != -1 or bone_map == null:
+        return bone
+    return skeleton.find_bone(bone_map.get_skeleton_bone_name(StringName(humanoid_name)))
+
+
 # ============================
 # Group fitting
 # ============================
@@ -175,6 +190,7 @@ static func _fit_group(
     for bone_name in _bone_names(group):
         var bone_idx := skeleton.find_bone(bone_name)
         var author := _colliders_of_bone(group, bone_name)
+        # A shape on a plain node has no mesh to fit, so it is only copied.
         if bone_idx == -1:
             for col in author:
                 result.append(_make_collider(_shape_from_author(col), col))
@@ -189,7 +205,7 @@ static func _fit_group(
 static func _bone_names(group: VRMColliderGroup) -> Array[String]:
     var names: Array[String] = []
     for col in group.colliders:
-        if col != null and col.bone != "" and not names.has(col.bone):
+        if col != null and not names.has(col.bone):
             names.append(col.bone)
     return names
 
@@ -238,22 +254,26 @@ static func _join_shapes(author: Array) -> Array:
     return shapes
 
 
+# A capsule has one radius, so it takes the smaller ball's and a bigger ball stays as it is.
 static func _shapes_of_run(run: Array) -> Array:
     if run.size() == 1:
         return [run[0]]
-    var capsules: Array = []
+    var shapes: Array = []
     for i in range(run.size() - 1):
-        var first: Dictionary = run[i]
-        var second: Dictionary = run[i + 1]
-        capsules.append(_capsule(first, second))
-    return capsules
+        shapes.append(_capsule(run[i], run[i + 1]))
+    for i in range(run.size()):
+        var before: float = shapes[i - 1]["radius"] if i > 0 else 0.0
+        var after: float = shapes[i]["radius"] if i < run.size() - 1 else 0.0
+        if run[i]["radius"] > maxf(before, after):
+            shapes.append(run[i])
+    return shapes
 
 
 static func _capsule(first: Dictionary, second: Dictionary) -> Dictionary:
     return {
         "start": first["start"],
         "end": second["start"],
-        "radius": maxf(first["radius"], second["radius"]),
+        "radius": minf(first["radius"], second["radius"]),
         "is_capsule": true,
         "template": first["template"],
     }
@@ -280,10 +300,94 @@ static func _main_axis(spheres: Array) -> Vector3:
 
 
 # ============================
+# Shoulder
+# ============================
+# Models rarely have a shape on the shoulder, so hair falls between the chest and the upper arm.
+static func _bridge_shoulder(
+    side: String,
+    collider_groups: Array[VRMColliderGroup],
+    spring_bones: Array,
+    skeleton: Skeleton3D,
+    vertices_by_bone: Dictionary,
+    bone_map: BoneMap
+) -> void:
+    var shoulder := _skeleton_bone(side + "Shoulder", skeleton, bone_map)
+    var arm := _skeleton_bone(side + "UpperArm", skeleton, bone_map)
+    if shoulder == -1 or arm == -1:
+        return
+    var arm_name := skeleton.get_bone_name(arm)
+    var shoulder_name := skeleton.get_bone_name(shoulder)
+    if _has_shape_on(collider_groups, [shoulder_name]):
+        return
+    if not _is_arm_used_with_chest(arm_name, spring_bones, skeleton, bone_map):
+        return
+
+    var shoulder_rest := skeleton.get_bone_global_rest(shoulder)
+    var end := shoulder_rest.affine_inverse() * skeleton.get_bone_global_rest(arm).origin
+    for group in collider_groups:
+        if group == null or not _has_shape_on([group], [arm_name]):
+            continue
+        var template: VRMCollider = _colliders_of_bone(group, arm_name)[0]
+        var shape := {
+            "start": Vector3.ZERO,
+            "end": end,
+            "radius": template.radius * BRIDGE_MIN_ARM_RATIO,
+            "is_capsule": true,
+        }
+        var vertices: PackedVector3Array = vertices_by_bone.get(shoulder, PackedVector3Array())
+        var samples: PackedFloat32Array = _radius_samples([shape], vertices)[0]
+        if samples.size() >= MIN_BONE_VERTICES:
+            shape["radius"] = clampf(
+                _percentile(samples, RADIUS_PERCENTILE),
+                shape["radius"],
+                _largest_radius(group.fitted_colliders, arm_name) * BRIDGE_MAX_ARM_RATIO
+            )
+        var bridge := _make_collider(shape, template)
+        bridge.bone = shoulder_name
+        bridge.resource_name = shoulder_name
+        group.fitted_colliders.append(bridge)
+
+
+static func _is_arm_used_with_chest(
+    arm_name: String, spring_bones: Array, skeleton: Skeleton3D, bone_map: BoneMap
+) -> bool:
+    var chest_names: Array = []
+    for chest_name in CHEST_BONE_NAMES:
+        var chest := _skeleton_bone(chest_name, skeleton, bone_map)
+        if chest != -1:
+            chest_names.append(skeleton.get_bone_name(chest))
+    for sb in spring_bones:
+        if sb == null:
+            continue
+        var groups: Array = sb.collider_groups
+        if _has_shape_on(groups, [arm_name]) and _has_shape_on(groups, chest_names):
+            return true
+    return false
+
+
+static func _has_shape_on(groups: Array, bone_names: Array) -> bool:
+    for group in groups:
+        if group == null:
+            continue
+        for col in group.colliders:
+            if col != null and bone_names.has(col.bone):
+                return true
+    return false
+
+
+static func _largest_radius(colliders: Array[VRMCollider], bone_name: String) -> float:
+    var largest := 0.0
+    for col in colliders:
+        if col.bone == bone_name:
+            largest = maxf(largest, col.radius)
+    return largest
+
+
+# ============================
 # Radius
 # ============================
-# Per shape: distances from the vertices it owns. A capsule owns vertices whose foot point lies on its segment;
-# a sphere owns vertices for which it is the nearest shape of the bone.
+# Per shape: distances to the vertices it owns. A capsule owns those beside its segment, a sphere
+# those for which it is the nearest shape of the bone.
 static func _radius_samples(shapes: Array, vertices: PackedVector3Array) -> Array:
     var samples: Array = []
     for shape in shapes:
