@@ -41,6 +41,7 @@ func _import_scene(path: String, flags: int, options: Dictionary) -> Object:
     var bone_rename: int = options.get(&"vrm/bone_rename", 1) as int
     var skeleton_name: String = options.get(&"vrm/skeleton_name", "Skeleton3D") as String
     var remove_end: bool = options.get(&"vrm/remove_end_bones", true) as bool
+    var fit_colliders: bool = options.get(&"vrm/fit_colliders", true) as bool
     var v1_rotate_180: bool = options.get(&"vrm/v1_rotate_180", true) as bool
 
     if not use_custom_settings:
@@ -48,6 +49,7 @@ func _import_scene(path: String, flags: int, options: Dictionary) -> Object:
         bone_rename = ProjectSettings.get_setting("vrm/import/bone_rename", bone_rename)
         skeleton_name = ProjectSettings.get_setting("vrm/import/skeleton_name", skeleton_name)
         remove_end = ProjectSettings.get_setting("vrm/import/remove_end_bones", remove_end)
+        fit_colliders = ProjectSettings.get_setting("vrm/import/fit_colliders", fit_colliders)
         v1_rotate_180 = ProjectSettings.get_setting("vrm/import/v1_rotate_180", v1_rotate_180)
 
     state.set_additional_data(
@@ -66,6 +68,8 @@ func _import_scene(path: String, flags: int, options: Dictionary) -> Object:
     state.set_meta(&"vrm_third_person_layers", true)
     state.set_additional_data(&"vrm/remove_end_bones", remove_end)
     state.set_meta(&"vrm_remove_end_bones", true)
+    state.set_additional_data(&"vrm/fit_colliders", fit_colliders)
+    state.set_meta(&"vrm_fit_colliders", true)
     state.set_additional_data(&"vrm/v1_rotate_180", v1_rotate_180)
     state.set_meta(&"vrm_v1_rotate_180", true)
     state.set_meta(&"vrm_bone_rename", bone_rename)

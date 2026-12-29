@@ -6,3 +6,4 @@ const vrm_collider = preload("./vrm_collider.gd")
 
 # For organizational purposes only. At runtime, all colliders can be combined.
 @export var colliders: Array[VRMCollider]
+@export var fitted_colliders: Array[VRMCollider]
