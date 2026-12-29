@@ -4,6 +4,9 @@ extends RefCounted
 const vrm_collider = preload("../../runtime/vrm_collider.gd")
 
 const RADIUS_PERCENTILE := 0.9
+# A body part is rarely round. The radius is the middle one of these directions around the bone, so
+# a wide chest doesn't push hair away from a flat back.
+const DIRECTION_COUNT := 8
 const MAX_GROWTH := 0.04
 const MIN_BONE_VERTICES := 12
 const JOIN_DISTANCE_RATIO := 2.0
@@ -223,8 +226,20 @@ static func _fit_bone_shapes(author: Array, vertices: PackedVector3Array, no_gro
     var samples := _radius_samples(shapes, vertices)
     for i in range(shapes.size()):
         var shape: Dictionary = shapes[i]
-        shape["radius"] = _fitted_radius(shape["radius"], samples[i], no_growth)
-    return shapes
+        shape["radius"] = _fitted_radius(shape, samples[i], no_growth)
+    return shapes.filter(func(shape): return not _is_inside_capsule(shape, shapes))
+
+
+static func _is_inside_capsule(shape: Dictionary, shapes: Array) -> bool:
+    if shape["is_capsule"]:
+        return false
+    return shapes.any(
+        func(other):
+            return (
+                other["is_capsule"]
+                and _axis_distance(other, shape["start"]) + shape["radius"] <= other["radius"]
+            )
+    )
 
 
 # ============================
@@ -335,10 +350,10 @@ static func _bridge_shoulder(
             "is_capsule": true,
         }
         var vertices: PackedVector3Array = vertices_by_bone.get(shoulder, PackedVector3Array())
-        var samples: PackedFloat32Array = _radius_samples([shape], vertices)[0]
+        var samples: PackedVector3Array = _radius_samples([shape], vertices)[0]
         if samples.size() >= MIN_BONE_VERTICES:
             shape["radius"] = clampf(
-                _percentile(samples, RADIUS_PERCENTILE),
+                _mesh_radius(shape, samples),
                 shape["radius"],
                 _largest_radius(group.fitted_colliders, arm_name) * BRIDGE_MAX_ARM_RATIO
             )
@@ -386,12 +401,12 @@ static func _largest_radius(colliders: Array[VRMCollider], bone_name: String) ->
 # ============================
 # Radius
 # ============================
-# Per shape: distances to the vertices it owns. A capsule owns those beside its segment, a sphere
+# Per shape: offsets from its axis to the vertices it owns. A capsule owns those beside its segment, a sphere
 # those for which it is the nearest shape of the bone.
 static func _radius_samples(shapes: Array, vertices: PackedVector3Array) -> Array:
     var samples: Array = []
     for shape in shapes:
-        samples.append(PackedFloat32Array())
+        samples.append(PackedVector3Array())
     for vertex in vertices:
         var nearest_idx := -1
         var nearest_dist := INF
@@ -402,22 +417,26 @@ static func _radius_samples(shapes: Array, vertices: PackedVector3Array) -> Arra
                 nearest_idx = i
         for i in range(shapes.size()):
             if shapes[i]["is_capsule"] and _foot_on_segment(shapes[i], vertex):
-                _append_sample(samples, i, _axis_distance(shapes[i], vertex))
+                _append_sample(samples, i, _axis_offset(shapes[i], vertex))
         if nearest_idx != -1 and not shapes[nearest_idx]["is_capsule"]:
-            _append_sample(samples, nearest_idx, nearest_dist)
+            _append_sample(samples, nearest_idx, _axis_offset(shapes[nearest_idx], vertex))
     return samples
 
 
-static func _append_sample(samples: Array, shape_idx: int, distance: float) -> void:
-    var shape_samples: PackedFloat32Array = samples[shape_idx]
-    shape_samples.append(distance)
+static func _append_sample(samples: Array, shape_idx: int, offset: Vector3) -> void:
+    var shape_samples: PackedVector3Array = samples[shape_idx]
+    shape_samples.append(offset)
     samples[shape_idx] = shape_samples
 
 
 static func _axis_distance(shape: Dictionary, point: Vector3) -> float:
+    return _axis_offset(shape, point).length()
+
+
+static func _axis_offset(shape: Dictionary, point: Vector3) -> Vector3:
     var segment: Vector3 = shape["end"] - shape["start"]
     var t := _segment_t(shape, point)
-    return point.distance_to(shape["start"] + segment * clampf(t, 0.0, 1.0))
+    return point - (shape["start"] + segment * clampf(t, 0.0, 1.0))
 
 
 static func _foot_on_segment(shape: Dictionary, point: Vector3) -> bool:
@@ -434,12 +453,34 @@ static func _segment_t(shape: Dictionary, point: Vector3) -> float:
 
 
 static func _fitted_radius(
-    author_radius: float, samples: PackedFloat32Array, no_growth: bool
+    shape: Dictionary, samples: PackedVector3Array, no_growth: bool
 ) -> float:
+    var author_radius: float = shape["radius"]
     if no_growth or samples.size() < MIN_BONE_VERTICES:
         return author_radius
-    var fitted := _percentile(samples, RADIUS_PERCENTILE)
+    var fitted := _mesh_radius(shape, samples)
     return clampf(fitted, author_radius, author_radius + MAX_GROWTH)
+
+
+static func _mesh_radius(shape: Dictionary, samples: PackedVector3Array) -> float:
+    var axis: Vector3 = shape["end"] - shape["start"]
+    axis = Vector3.UP if axis.length() < MIN_AXIS_LENGTH else axis.normalized()
+    var side := axis.cross(Vector3.RIGHT if absf(axis.x) < 0.9 else Vector3.BACK).normalized()
+    var other_side := axis.cross(side)
+
+    var distances: Array[PackedFloat32Array] = []
+    for i in range(DIRECTION_COUNT):
+        distances.append(PackedFloat32Array())
+    for offset in samples:
+        var angle := atan2(offset.dot(other_side), offset.dot(side))
+        var direction := posmod(roundi(angle / TAU * DIRECTION_COUNT), DIRECTION_COUNT)
+        distances[direction].append(offset.length())
+
+    var radii := PackedFloat32Array()
+    for in_direction in distances:
+        if not in_direction.is_empty():
+            radii.append(_percentile(in_direction, RADIUS_PERCENTILE))
+    return _percentile(radii, 0.5)
 
 
 static func _percentile(samples: PackedFloat32Array, percentile: float) -> float:

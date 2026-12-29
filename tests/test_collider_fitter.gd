@@ -28,6 +28,7 @@ func test_fit_joins_spheres_into_gap_free_capsules():
         if i > 0:
             assert_true(fitted[i].offset.distance_to(fitted[i - 1].tail) < 0.0001, "no gap")
     _free_scene(scene.root)
+    test_completed = true
 
 
 func test_fitted_radius_is_capped_at_max_growth():
@@ -37,6 +38,7 @@ func test_fitted_radius_is_capped_at_max_growth():
     for col in group.fitted_colliders:
         assert_true(absf(col.radius - (AUTHOR_RADIUS + 0.04)) < 0.0001, "radius capped at 0.08")
     _free_scene(scene.root)
+    test_completed = true
 
 
 func test_fitted_radius_never_shrinks_below_author():
@@ -46,6 +48,7 @@ func test_fitted_radius_never_shrinks_below_author():
     for col in group.fitted_colliders:
         assert_true(absf(col.radius - AUTHOR_RADIUS) < 0.0001, "radius stays at author 0.04")
     _free_scene(scene.root)
+    test_completed = true
 
 
 func test_vertices_weighted_to_hair_joint_do_not_change_result():
@@ -59,6 +62,7 @@ func test_vertices_weighted_to_hair_joint_do_not_change_result():
     for col in group.fitted_colliders:
         assert_true(absf(col.radius - 0.06) <= TOLERANCE, "hair vertices are not counted")
     _free_scene(scene.root)
+    test_completed = true
 
 
 func test_bigger_ball_keeps_its_size_and_does_not_grow_the_others():
@@ -73,6 +77,7 @@ func test_bigger_ball_keeps_its_size_and_does_not_grow_the_others():
         if col.is_capsule:
             assert_true(absf(col.radius - AUTHOR_RADIUS) < 0.0001, "capsules take the smaller one")
     _free_scene(scene.root)
+    test_completed = true
 
 
 func test_collider_on_a_plain_node_is_kept():
@@ -87,6 +92,7 @@ func test_collider_on_a_plain_node_is_kept():
     assert_eq(kept.size(), 1, "the collider without a bone is still there")
     assert_eq(kept[0].node_path, on_node.node_path, "on the same node")
     _free_scene(scene.root)
+    test_completed = true
 
 
 func test_shoulder_is_bridged_when_arm_and_chest_are_used_together():
@@ -116,6 +122,7 @@ func test_shoulder_is_bridged_when_arm_and_chest_are_used_together():
         "no bridge when nothing uses both"
     )
     _free_scene(scene.root)
+    test_completed = true
 
 
 func test_author_colliders_are_not_modified():
@@ -128,6 +135,7 @@ func test_author_colliders_are_not_modified():
         assert_true(group.colliders[i] == authors[i], "same author instance")
         assert_true(absf(group.colliders[i].radius - AUTHOR_RADIUS) < 0.0001, "author radius kept")
     _free_scene(scene.root)
+    test_completed = true
 
 
 func test_no_skeleton_leaves_fitted_colliders_empty():
@@ -136,6 +144,7 @@ func test_no_skeleton_leaves_fitted_colliders_empty():
     collider_fitter.fit(_groups(group), [], null, scene.root)
     assert_true(group.fitted_colliders.is_empty(), "no skeleton, nothing fitted")
     _free_scene(scene.root)
+    test_completed = true
 
 
 func test_adapter_picks_author_colliders_when_fitting_is_off():
@@ -154,6 +163,7 @@ func test_adapter_picks_author_colliders_when_fitting_is_off():
     group.fitted_colliders.clear()
     var picked_empty: Array = spring_adapter_class.pick_colliders(group, true)
     assert_true(picked_empty[0] == author, "no fitted colliders falls back to author")
+    test_completed = true
 
 
 # ============================
@@ -168,7 +178,7 @@ func _groups(group) -> Array[VRMColliderGroup]:
     return result
 
 
-func _author_group():
+func _author_group() -> VRMColliderGroup:
     var group = collider_group_class.new()
     for i in range(SPHERE_COUNT):
         var col = collider_class.new()
