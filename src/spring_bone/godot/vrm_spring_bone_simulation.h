@@ -39,7 +39,7 @@ private:
 
   // Fixed step: simulated steps per second, 0 for one step per frame.
   float simulation_rate = 60.0f;
-  float time_since_step = 0.0f;
+  float time_ahead = 0.0f;
   float last_step_delta = 0.0f;
 
   // Reused every step, so no memory is allocated per frame.

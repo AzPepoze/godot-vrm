@@ -210,7 +210,7 @@ void VRMSpringBoneSimulation::step_simulation() {
 
 void VRMSpringBoneSimulation::set_simulation_rate(float p_rate) {
   simulation_rate = std::max(p_rate, 0.0f);
-  time_since_step = 0.0f;
+  time_ahead = 0.0f;
   last_step_delta = 0.0f;
 }
 
@@ -278,21 +278,20 @@ void VRMSpringBoneSimulation::_step(Skeleton3D *skel, float delta) {
   _simulate_chains(skel, skel_global_inv, delta);
 }
 
-// Shows the pose of one fixed step ago, blended between the last two steps, so
-// the delay stays the same at every frame rate. A frame longer than the fixed
-// step takes one step with its real length.
+// The last step reaches up to one fixed step past the shown time, and the shown
+// pose is blended between the last two steps, so hair never trails the body.
 void VRMSpringBoneSimulation::_step_fixed(Skeleton3D *skel, float delta) {
   const float fixed_delta = 1.0f / simulation_rate;
   const bool is_first_step = need_reset || last_step_delta <= 0.0f;
-  time_since_step += delta;
+  time_ahead -= delta;
 
-  if (is_first_step || time_since_step >= fixed_delta) {
-    last_step_delta = delta >= fixed_delta ? time_since_step : fixed_delta;
-    time_since_step = std::max(time_since_step - last_step_delta, 0.0f);
+  if (is_first_step || time_ahead < 0.0f) {
+    last_step_delta = std::max(fixed_delta, -time_ahead);
+    time_ahead += last_step_delta;
     _step(skel, last_step_delta);
   }
 
-  float weight = 1.0f - (fixed_delta - time_since_step) / last_step_delta;
+  const float weight = 1.0f - time_ahead / last_step_delta;
   if (is_first_step) {
     for (auto &chain : chains) {
       for (auto &joint : chain.joints) {

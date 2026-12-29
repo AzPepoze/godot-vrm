@@ -101,6 +101,8 @@ func test_env_collision_tail_settles_without_bounce():
     skeleton.add_child(simulation)
     simulation.setup([spring], [])
     simulation.set_environment_collision_enabled(true)
+    # The limits below hold for one step per frame, not for the fixed rate.
+    simulation.simulation_rate = 0.0
     simulation.active = true
 
     for i in range(100):
@@ -237,6 +239,8 @@ func test_env_collision_moving_platform_jitter():
     skeleton.add_child(simulation)
     simulation.setup([spring], [])
     simulation.set_environment_collision_enabled(true)
+    # The limits below hold for one step per frame, not for the fixed rate.
+    simulation.simulation_rate = 0.0
     simulation.active = true
 
     for i in range(50):
