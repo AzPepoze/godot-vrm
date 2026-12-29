@@ -60,7 +60,7 @@ In `VRMSettings`, turn on `gizmo_spring_bone` and `gizmo_show_body_collisions`. 
 
 |                    Capsule                    |                      Line Circle                      |
 | :-------------------------------------------: | :---------------------------------------------------: |
-| ![Capsule](gizmo_springbone_capsule.png) | ![Line Circle](gizmo_springbone_line_circle.png) |
+| ![Capsule](images/gizmo-capsule.png) | ![Line Circle](images/gizmo-line-circle.png) |
 
 ## Good to know
 

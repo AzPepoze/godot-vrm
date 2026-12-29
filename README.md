@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/vrm_instance.png" alt="Logo" width="128" height="128" style="border-radius: 20px;"/><br>
+  <img src="docs/images/logo.png" alt="Logo" width="128" height="128" style="border-radius: 20px;"/><br>
   ✦ GODOT VRM ✦
 </h1>
 
@@ -24,7 +24,7 @@
 > [!IMPORTANT]
 > An active fork and continuation of the excellent [V-Sekai/godot-vrm](https://github.com/V-Sekai/godot-vrm), providing ongoing maintenance and major performance upgrades. Maintained by **[AzPepoze](https://github.com/AzPepoze)**.
 
-![VRM characters in Godot](docs/overall.png)
+![VRM characters in Godot](docs/images/overview.png)
 
 ## What it does
 
@@ -43,7 +43,7 @@
 
 |     VRM 0.0 Import      |     VRM 1.0 Import      |
 | :---------------------: | :---------------------: |
-| ![VRM 0.0](docs/v0.png) | ![VRM 1.0](docs/v1.png) |
+| ![VRM 0.0](docs/images/import-vrm0.png) | ![VRM 1.0](docs/images/import-vrm1.png) |
 
 ## Install
 
@@ -84,7 +84,7 @@ git submodule update --remote addons/mtoon
 
 |                      VRM 0.0                       |                      VRM 1.0                       |
 | :------------------------------------------------: | :------------------------------------------------: |
-| ![VRM 0.0 Collision](docs/collision_with_environment_v0.png) | ![VRM 1.0 Collision](docs/collision_with_environment_v1.png) |
+| ![VRM 0.0 Collision](docs/images/environment-collision-vrm0.png) | ![VRM 1.0 Collision](docs/images/environment-collision-vrm1.png) |
 
 Spring bones can also collide with Godot's own physics bodies. It is off by default: turn on `environment_collision_enabled` in `VRMSettings`. In these debug images:
 
