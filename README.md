@@ -80,16 +80,23 @@ git submodule update --remote addons/vrm
 git submodule update --remote addons/mtoon
 ```
 
-> [!IMPORTANT]
-> **Coming from a version before 2.7.0?** Import your models again, so their colliders fit the body: select each `.vrm` file, open the **Import** dock and click **Reimport**.
+### Coming from a version before 2.7.0
+
+Import your models again, so their colliders fit the body and hair stays on top of the clothes. For each model:
+
+1. Select the `.vrm` file in the **FileSystem** dock
+2. Open the **Import** dock
+3. Click **Reimport**
 
 ## See the colliders
 
 Colliders are the invisible shapes that keep hair out of the body. To see them in the 3D viewport:
 
-1. Select the model's **VRMInstance** node and open its `settings`
-2. Turn on `gizmo_spring_bone` and `gizmo_show_body_collisions`
-3. Pick the drawing style with `gizmo_display_mode`:
+1. Select the model's **VRMInstance** node
+2. Open its `settings`
+3. Turn on `gizmo_spring_bone` to see the hair bones
+4. Turn on `gizmo_show_body_collisions` to see the body colliders
+5. Pick the drawing style with `gizmo_display_mode`:
 
 |                    Capsule                    |                      Line Circle                      |
 | :-------------------------------------------: | :---------------------------------------------------: |
