@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="'Segoe UI',Helvetica,Arial,sans-serif" role="img"><title>The bone is turned around its start until all of it is outside the collider</title><defs><marker id="a58a9e0" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#58a9e0"/></marker><marker id="aff6b6b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6b6b"/></marker><marker id="affe08a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffe08a"/></marker><marker id="a9aa6b2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa6b2"/></marker><marker id="aff8ad8" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff8ad8"/></marker></defs><rect x="1" y="1" width="898" height="358" rx="16" fill="#181818" stroke="#2f3640" stroke-width="2"/>
+<circle cx="36.0" cy="40.0" r="15.0" fill="#58a9e0" stroke="none" stroke-width="0" opacity="1"/>
+<text x="36.0" y="46.5" font-size="18" fill="#181818" text-anchor="middle" font-weight="700">1</text>
+<text x="60.0" y="47.0" font-size="19" fill="#e8edf2" text-anchor="start" font-weight="600">Find the closest spot</text>
+<circle cx="336.0" cy="40.0" r="15.0" fill="#58a9e0" stroke="none" stroke-width="0" opacity="1"/>
+<text x="336.0" y="46.5" font-size="18" fill="#181818" text-anchor="middle" font-weight="700">2</text>
+<text x="360.0" y="47.0" font-size="19" fill="#e8edf2" text-anchor="start" font-weight="600">Turn the bone</text>
+<line x1="300" y1="24" x2="300" y2="336" stroke="#2f3640" stroke-width="2"/>
+<circle cx="636.0" cy="40.0" r="15.0" fill="#58a9e0" stroke="none" stroke-width="0" opacity="1"/>
+<text x="636.0" y="46.5" font-size="18" fill="#181818" text-anchor="middle" font-weight="700">3</text>
+<text x="660.0" y="47.0" font-size="19" fill="#e8edf2" text-anchor="start" font-weight="600">Do the next bone</text>
+<line x1="600" y1="24" x2="600" y2="336" stroke="#2f3640" stroke-width="2"/>
+<rect x="-54" y="-54" width="108.0" height="108" rx="54" transform="translate(158.0 206.0) rotate(0.00)" fill="#39424e" fill-opacity="1" stroke="#4d5866" stroke-width="2"/>
+<rect x="-62" y="-62" width="124.0" height="124" rx="62" transform="translate(158.0 206.0) rotate(0.00)" fill="#ff8ad8" fill-opacity="0.13" stroke="#ff8ad8" stroke-width="2.5" stroke-dasharray="7 7"/>
+<text x="178.0" y="212.0" font-size="17" fill="#e8edf2" text-anchor="middle" font-weight="400">arm</text>
+<line x1="124.0" y1="84.0" x2="144.9" y2="293.0" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<circle cx="124.0" cy="84.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="144.9" cy="293.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<line x1="136.4" y1="208.2" x2="96.3" y2="212.2" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round" opacity="1" marker-end="url(#aff6b6b)"/>
+<circle cx="136.4" cy="208.2" r="7.0" fill="#ff6b6b" stroke="none" stroke-width="0" opacity="1"/>
+<text x="92.3" y="244.2" font-size="17" fill="#ff6b6b" text-anchor="end" font-weight="400">too deep</text>
+<rect x="-54" y="-54" width="108.0" height="108" rx="54" transform="translate(458.0 206.0) rotate(0.00)" fill="#39424e" fill-opacity="1" stroke="#4d5866" stroke-width="2"/>
+<rect x="-62" y="-62" width="124.0" height="124" rx="62" transform="translate(458.0 206.0) rotate(0.00)" fill="#ff8ad8" fill-opacity="0.13" stroke="#ff8ad8" stroke-width="2.5" stroke-dasharray="7 7"/>
+<text x="478.0" y="212.0" font-size="17" fill="#e8edf2" text-anchor="middle" font-weight="400">arm</text>
+<line x1="424.0" y1="84.0" x2="444.9" y2="293.0" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="0.28"/>
+<circle cx="424.0" cy="84.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="0.28"/>
+<circle cx="444.9" cy="293.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="0.28"/>
+<line x1="424.0" y1="84.0" x2="361.1" y2="284.3" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<circle cx="424.0" cy="84.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="361.1" cy="284.3" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<path d="M451.5 312.4A230 230 0 0 1 361.7 305.4" fill="none" stroke="#58a9e0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="1" marker-end="url(#a58a9e0)"/>
+<rect x="-54" y="-54" width="108.0" height="108" rx="54" transform="translate(758.0 206.0) rotate(0.00)" fill="#39424e" fill-opacity="1" stroke="#4d5866" stroke-width="2"/>
+<rect x="-62" y="-62" width="124.0" height="124" rx="62" transform="translate(758.0 206.0) rotate(0.00)" fill="#ff8ad8" fill-opacity="0.13" stroke="#ff8ad8" stroke-width="2.5" stroke-dasharray="7 7"/>
+<text x="778.0" y="212.0" font-size="17" fill="#e8edf2" text-anchor="middle" font-weight="400">arm</text>
+<line x1="724.0" y1="84.0" x2="661.1" y2="284.3" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<line x1="661.1" y1="284.3" x2="680.2" y2="339.1" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<circle cx="724.0" cy="84.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="661.1" cy="284.3" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="680.2" cy="339.1" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<text x="740.0" y="90.0" font-size="17" fill="#9aa6b2" text-anchor="start" font-weight="400">start</text>
+<text x="696.2" y="343.1" font-size="17" fill="#9aa6b2" text-anchor="start" font-weight="400">tip</text>
+</svg>

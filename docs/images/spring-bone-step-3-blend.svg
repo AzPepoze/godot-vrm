@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="'Segoe UI',Helvetica,Arial,sans-serif" role="img"><title>Frames between two updates show a mix of both</title><defs><marker id="a58a9e0" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#58a9e0"/></marker><marker id="aff6b6b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6b6b"/></marker><marker id="affe08a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffe08a"/></marker><marker id="a9aa6b2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa6b2"/></marker><marker id="aff8ad8" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff8ad8"/></marker></defs><rect x="1" y="1" width="898" height="358" rx="16" fill="#181818" stroke="#2f3640" stroke-width="2"/>
+<line x1="200.0" y1="50.0" x2="179.5" y2="108.5" stroke="#58a9e0" stroke-width="7" stroke-linecap="round" opacity="0.32"/>
+<line x1="179.5" y1="108.5" x2="154.1" y2="165.1" stroke="#58a9e0" stroke-width="7" stroke-linecap="round" opacity="0.32"/>
+<line x1="154.1" y1="165.1" x2="124.2" y2="219.4" stroke="#58a9e0" stroke-width="7" stroke-linecap="round" opacity="0.32"/>
+<line x1="124.2" y1="219.4" x2="92.3" y2="272.5" stroke="#58a9e0" stroke-width="7" stroke-linecap="round" opacity="0.32"/>
+<circle cx="200.0" cy="50.0" r="6.6" fill="#181818" stroke="#58a9e0" stroke-width="3" opacity="0.32"/>
+<circle cx="179.5" cy="108.5" r="6.6" fill="#181818" stroke="#58a9e0" stroke-width="3" opacity="0.32"/>
+<circle cx="154.1" cy="165.1" r="6.6" fill="#181818" stroke="#58a9e0" stroke-width="3" opacity="0.32"/>
+<circle cx="124.2" cy="219.4" r="6.6" fill="#181818" stroke="#58a9e0" stroke-width="3" opacity="0.32"/>
+<circle cx="92.3" cy="272.5" r="6.6" fill="#181818" stroke="#58a9e0" stroke-width="3" opacity="0.32"/>
+<line x1="200.0" y1="50.0" x2="220.5" y2="108.5" stroke="#58a9e0" stroke-width="7" stroke-linecap="round" opacity="0.32"/>
+<line x1="220.5" y1="108.5" x2="245.9" y2="165.1" stroke="#58a9e0" stroke-width="7" stroke-linecap="round" opacity="0.32"/>
+<line x1="245.9" y1="165.1" x2="275.8" y2="219.4" stroke="#58a9e0" stroke-width="7" stroke-linecap="round" opacity="0.32"/>
+<line x1="275.8" y1="219.4" x2="307.7" y2="272.5" stroke="#58a9e0" stroke-width="7" stroke-linecap="round" opacity="0.32"/>
+<circle cx="200.0" cy="50.0" r="6.6" fill="#181818" stroke="#58a9e0" stroke-width="3" opacity="0.32"/>
+<circle cx="220.5" cy="108.5" r="6.6" fill="#181818" stroke="#58a9e0" stroke-width="3" opacity="0.32"/>
+<circle cx="245.9" cy="165.1" r="6.6" fill="#181818" stroke="#58a9e0" stroke-width="3" opacity="0.32"/>
+<circle cx="275.8" cy="219.4" r="6.6" fill="#181818" stroke="#58a9e0" stroke-width="3" opacity="0.32"/>
+<circle cx="307.7" cy="272.5" r="6.6" fill="#181818" stroke="#58a9e0" stroke-width="3" opacity="0.32"/>
+<line x1="200.0" y1="50.0" x2="204.2" y2="111.9" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<line x1="204.2" y1="111.9" x2="209.4" y2="173.6" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<line x1="209.4" y1="173.6" x2="215.6" y2="235.3" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<line x1="215.6" y1="235.3" x2="222.3" y2="297.0" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<circle cx="200.0" cy="50.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="204.2" cy="111.9" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="209.4" cy="173.6" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="215.6" cy="235.3" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="222.3" cy="297.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<text x="92.3" y="306.5" font-size="18" fill="#58a9e0" text-anchor="middle" font-weight="400">update 1</text>
+<text x="307.7" y="306.5" font-size="18" fill="#58a9e0" text-anchor="middle" font-weight="400">update 2</text>
+<text x="222.3" y="331.0" font-size="18" fill="#ffe08a" text-anchor="middle" font-weight="700">shown</text>
+<text x="470.0" y="70.0" font-size="20" fill="#e8edf2" text-anchor="start" font-weight="700">Time</text>
+<line x1="464.0" y1="150.0" x2="854.0" y2="150.0" stroke="#9aa6b2" stroke-width="2.5" stroke-linecap="round" opacity="1" marker-end="url(#a9aa6b2)"/>
+<circle cx="490.0" cy="150.0" r="11.0" fill="#58a9e0" stroke="none" stroke-width="0" opacity="1"/>
+<text x="490.0" y="124.0" font-size="17" fill="#58a9e0" text-anchor="middle" font-weight="400">update 1</text>
+<circle cx="640.0" cy="150.0" r="11.0" fill="#58a9e0" stroke="none" stroke-width="0" opacity="1"/>
+<text x="640.0" y="124.0" font-size="17" fill="#58a9e0" text-anchor="middle" font-weight="400">update 2</text>
+<circle cx="790.0" cy="150.0" r="11.0" fill="#58a9e0" stroke="none" stroke-width="0" opacity="1"/>
+<text x="790.0" y="124.0" font-size="17" fill="#58a9e0" text-anchor="middle" font-weight="400">update 3</text>
+<line x1="490.0" y1="172.0" x2="490.0" y2="194.0" stroke="#ffe08a" stroke-width="6" stroke-linecap="round" opacity="1"/>
+<line x1="552.5" y1="172.0" x2="552.5" y2="194.0" stroke="#ffe08a" stroke-width="6" stroke-linecap="round" opacity="1"/>
+<line x1="615.0" y1="172.0" x2="615.0" y2="194.0" stroke="#ffe08a" stroke-width="6" stroke-linecap="round" opacity="1"/>
+<line x1="677.5" y1="172.0" x2="677.5" y2="194.0" stroke="#ffe08a" stroke-width="6" stroke-linecap="round" opacity="1"/>
+<line x1="740.0" y1="172.0" x2="740.0" y2="194.0" stroke="#ffe08a" stroke-width="6" stroke-linecap="round" opacity="1"/>
+<line x1="802.5" y1="172.0" x2="802.5" y2="194.0" stroke="#ffe08a" stroke-width="6" stroke-linecap="round" opacity="1"/>
+<circle cx="488.0" cy="238.0" r="9.0" fill="#58a9e0" stroke="none" stroke-width="0" opacity="1"/>
+<text x="510.0" y="244.0" font-size="18" fill="#9aa6b2" text-anchor="start" font-weight="400">60 updates per second</text>
+<line x1="488.0" y1="270.0" x2="488.0" y2="290.0" stroke="#ffe08a" stroke-width="6" stroke-linecap="round" opacity="1"/>
+<text x="510.0" y="287.0" font-size="18" fill="#9aa6b2" text-anchor="start" font-weight="400">frames on a 144 Hz screen</text>
+</svg>

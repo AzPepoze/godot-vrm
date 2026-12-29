@@ -1,0 +1,27 @@
+name: "Check Asset Library Login"
+
+on:
+     push:
+          branches:
+               - dev
+          paths:
+               - ".github/scripts/update_asset_library.sh"
+               - ".github/workflows/asset_library_login.yml"
+     workflow_dispatch:
+
+permissions:
+     contents: read
+
+jobs:
+     login:
+          name: Log in, send nothing
+          runs-on: ubuntu-latest
+          steps:
+               - name: Checkout
+                 uses: actions/checkout@v4
+
+               - name: Log in
+                 env:
+                      GODOT_ASSET_LIB_USER: ${{ secrets.GODOT_ASSET_LIB_USER }}
+                      GODOT_ASSET_LIB_PASSWORD: ${{ secrets.GODOT_ASSET_LIB_PASSWORD }}
+                 run: bash .github/scripts/update_asset_library.sh --check-login

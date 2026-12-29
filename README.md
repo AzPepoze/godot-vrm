@@ -33,7 +33,7 @@
 | Feature | What you get |
 |---|---|
 | **Import** | VRM 0.0 and VRM 1.0 files as ready-to-use scenes |
-| **Hair and cloth motion** | Spring bones in C++ (GDExtension) that [stay out of the body](docs/hair-physics.md) |
+| **Hair and cloth motion** | Spring bones in C++ (GDExtension) that [stay out of the body](docs/spring-bones.md) |
 | **Wind** | Directional and turbulent wind for spring bones |
 | **Environment collision** | Spring bones can collide with Godot's physics bodies |
 | **Editor gizmos** | See spring bones and colliders in the 3D viewport |
@@ -113,11 +113,11 @@ Import your models again, so their colliders fit the body and hair stays on top 
 
 ## See the colliders
 
-Colliders are the invisible shapes that keep hair out of the body. To see them in the 3D viewport:
+Colliders are the invisible shapes that keep hair, skirts and other spring bones out of the body. To see them in the 3D viewport:
 
 1. Select the model's **VRMInstance** node
 2. Open its `settings`
-3. Turn on `gizmo_spring_bone` to see the hair bones
+3. Turn on `gizmo_spring_bone` to see the spring bones
 4. Turn on `gizmo_show_body_collisions` to see the body colliders
 5. Pick the drawing style with `gizmo_display_mode`:
 
@@ -153,7 +153,7 @@ Spring bones can also collide with Godot's own physics bodies. It is off by defa
 
 | Page | What is in it |
 |---|---|
-| [Hair physics](docs/hair-physics.md) | How hair moves and stays out of the body, and its settings |
+| [Spring bones](docs/spring-bones.md) | How hair, skirts and tails move and stay out of the body, and the settings |
 | [Import options](docs/import-options.md) | Every option in the Import dock, project defaults and bone names |
 | [Work with Blender](docs/blender.md) | Animate a VRM in Blender and use it in Godot |
 | [Features](docs/features.md) | What works, what is partly done |

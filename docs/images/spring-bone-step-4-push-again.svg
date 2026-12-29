@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="'Segoe UI',Helvetica,Arial,sans-serif" role="img"><title>The body moved since the last update, so the hair near it is pushed out once more</title><defs><marker id="a58a9e0" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#58a9e0"/></marker><marker id="aff6b6b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6b6b"/></marker><marker id="affe08a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffe08a"/></marker><marker id="a9aa6b2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa6b2"/></marker><marker id="aff8ad8" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff8ad8"/></marker></defs><rect x="1" y="1" width="898" height="358" rx="16" fill="#181818" stroke="#2f3640" stroke-width="2"/>
+<line x1="450" y1="24" x2="450" y2="336" stroke="#2f3640" stroke-width="2"/>
+<text x="225.0" y="46.0" font-size="20" fill="#e8edf2" text-anchor="middle" font-weight="600">The arm moved since the last update</text>
+<circle cx="262.0" cy="206.0" r="62.0" fill="none" stroke="#9aa6b2" stroke-width="2" opacity="0.7" stroke-dasharray="4 7"/>
+<rect x="-54" y="-54" width="108.0" height="108" rx="54" transform="translate(214.0 206.0) rotate(0.00)" fill="#39424e" fill-opacity="1" stroke="#4d5866" stroke-width="2"/>
+<rect x="-62" y="-62" width="124.0" height="124" rx="62" transform="translate(214.0 206.0) rotate(0.00)" fill="#ff8ad8" fill-opacity="0.13" stroke="#ff8ad8" stroke-width="2.5" stroke-dasharray="7 7"/>
+<line x1="170.0" y1="84.0" x2="170.0" y2="294.0" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<circle cx="170.0" cy="84.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="170.0" cy="294.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<line x1="368.0" y1="206.0" x2="332.0" y2="206.0" stroke="#58a9e0" stroke-width="5" stroke-linecap="round" opacity="1" marker-end="url(#a58a9e0)"/>
+<circle cx="170.0" cy="206.0" r="7.0" fill="#ff6b6b" stroke="none" stroke-width="0" opacity="1"/>
+<text x="140.0" y="212.0" font-size="17" fill="#ff6b6b" text-anchor="end" font-weight="400">too deep</text>
+<text x="226.0" y="212.0" font-size="17" fill="#e8edf2" text-anchor="middle" font-weight="400">arm</text>
+<text x="675.0" y="46.0" font-size="20" fill="#e8edf2" text-anchor="middle" font-weight="600">Pushed out again for this frame</text>
+<rect x="-54" y="-54" width="108.0" height="108" rx="54" transform="translate(664.0 206.0) rotate(0.00)" fill="#39424e" fill-opacity="1" stroke="#4d5866" stroke-width="2"/>
+<rect x="-62" y="-62" width="124.0" height="124" rx="62" transform="translate(664.0 206.0) rotate(0.00)" fill="#ff8ad8" fill-opacity="0.13" stroke="#ff8ad8" stroke-width="2.5" stroke-dasharray="7 7"/>
+<line x1="620.0" y1="84.0" x2="620.0" y2="294.0" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="0.28"/>
+<circle cx="620.0" cy="84.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="0.28"/>
+<circle cx="620.0" cy="294.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="0.28"/>
+<line x1="620.0" y1="84.0" x2="575.2" y2="289.2" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<circle cx="620.0" cy="84.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="575.2" cy="289.2" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<path d="M613.1 313.9A230 230 0 0 1 577.7 310.1" fill="none" stroke="#58a9e0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="1" marker-end="url(#a58a9e0)"/>
+<text x="676.0" y="212.0" font-size="17" fill="#e8edf2" text-anchor="middle" font-weight="400">arm</text>
+</svg>

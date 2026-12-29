@@ -9,7 +9,7 @@ Available in the Import dock when selecting a `.vrm` file:
 | **Bone Rename** | How skeleton bones are renamed on import | See [Bone Rename Modes](#bone-rename-modes) |
 | **Skeleton Name** | Skeleton node name after import | `Skeleton3D` (default, for Blender) or `GeneralSkeleton` (for BoneMap profiles) |
 | **Remove End Bones** | Strips empty end-bone nodes from the skeleton | `true` / `false` |
-| **Fit Colliders** | Fits the body colliders to the mesh, see [Hair physics](hair-physics.md) | `true` (default) / `false` |
+| **Fit Colliders** | Fits the body colliders to the mesh, see [Spring bones](spring-bones.md) | `true` (default) / `false` |
 
 ## Global Defaults
 
