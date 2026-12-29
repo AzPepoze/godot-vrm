@@ -10,6 +10,15 @@
 
 namespace godot {
 
+static constexpr float UNIFORM_SCALE_TOLERANCE = 0.001f;
+
+static bool is_uniform_scale(const Basis &basis) {
+  Vector3 scale = basis.get_scale().abs();
+  float limit = scale.x * UNIFORM_SCALE_TOLERANCE;
+  return Math::abs(scale.x - scale.y) <= limit &&
+         Math::abs(scale.x - scale.z) <= limit;
+}
+
 void VRMSpringBoneSimulation::_reset_chains(
     Skeleton3D *skel, const Transform3D &skel_global_inv) {
 
@@ -17,6 +26,10 @@ void VRMSpringBoneSimulation::_reset_chains(
     Transform3D center = SpringBoneUtil::get_center_transform(
         chain, skel, skel_global_inv, simulate_in_local_space);
     Transform3D center_inv = center.affine_inverse();
+
+    // The scale is read here and not in setup: reading bone poses during setup
+    // changes the poses the skeleton returns later.
+    chain.uniform_bone_scale = true;
 
     // Reset tail positions to rest pose
     for (auto &joint : chain.joints) {
@@ -27,6 +40,8 @@ void VRMSpringBoneSimulation::_reset_chains(
                                   skel->get_bone_pose(joint.bone_idx);
       }
       joint.global_pose = joint.initial_transform;
+      chain.uniform_bone_scale =
+          chain.uniform_bone_scale && is_uniform_scale(joint.global_pose.basis);
       Vector3 world_child =
           joint.initial_transform.xform(joint.bone_axis * joint.length);
       joint.current_tail = center_inv.xform(world_child);
@@ -34,9 +49,9 @@ void VRMSpringBoneSimulation::_reset_chains(
     }
 
     // Push-out pass: resolve initial collider penetration
-    auto collider_views = SpringBoneRuntime::gather_collider_views(
+    SpringBoneRuntime::gather_collider_views(
         chain, all_colliders, all_collider_groups, center_inv,
-        body_collider_radius_multiplier);
+        body_collider_radius_multiplier, collider_views);
     for (int pass = 0; pass < SpringBoneConstants::PUSH_OUT_PASSES; ++pass) {
       for (size_t i = 0; i < chain.joints.size(); ++i) {
         auto &joint = chain.joints[i];
@@ -54,6 +69,8 @@ void VRMSpringBoneSimulation::_reset_chains(
 void VRMSpringBoneSimulation::_simulate_chains(
     Skeleton3D *skel, const Transform3D &skel_global_inv, float delta) {
   SpringBoneRuntime::age_impacts(recent_impacts, delta);
+  const SpringBoneTypes::Chain *views_chain = nullptr;
+  Transform3D views_center;
 
   for (auto &chain : chains) {
     Transform3D center = SpringBoneUtil::get_center_transform(
@@ -62,9 +79,16 @@ void VRMSpringBoneSimulation::_simulate_chains(
     Quaternion center_rot = center.basis.get_rotation_quaternion();
     Quaternion center_rot_inv = center_rot.inverse();
 
-    auto collider_views = SpringBoneRuntime::gather_collider_views(
-        chain, all_colliders, all_collider_groups, center_inv,
-        body_collider_radius_multiplier);
+    const bool can_reuse_views =
+        views_chain != nullptr && views_center == center &&
+        views_chain->collider_group_indices == chain.collider_group_indices;
+    if (enable_body_collisions && !can_reuse_views) {
+      SpringBoneRuntime::gather_collider_views(
+          chain, all_colliders, all_collider_groups, center_inv,
+          body_collider_radius_multiplier, collider_views);
+      views_chain = &chain;
+      views_center = center;
+    }
 
     SpringBoneForces::ForceContext force_context;
     force_context.delta = delta;
@@ -72,14 +96,15 @@ void VRMSpringBoneSimulation::_simulate_chains(
     force_context.drag_multiplier = drag_multiplier;
     force_context.hit_radius_multiplier = hit_radius_multiplier;
     force_context.gravity_multiplier = gravity_multiplier;
-    force_context.gravity_rotation = gravity_rotation;
+    force_context.gravity_to_center = center_rot_inv * gravity_rotation;
     force_context.add_force = add_force;
-    force_context.center_rot_inv = center_rot_inv;
-    force_context.skel_global_inv = skel_global_inv;
-    force_context.wind_direction = wind_direction;
-    force_context.wind_strength = wind_strength;
-    force_context.wind_turbulence = wind_turbulence;
-    force_context.wind_frequency = wind_frequency;
+    force_context.wind.direction =
+        center_rot_inv.xform(skel_global_inv.basis.xform(wind_direction));
+    force_context.wind.strength = wind_strength;
+    force_context.wind.turbulence = wind_turbulence;
+    force_context.wind.frequency = wind_frequency;
+    force_context.wind_axes =
+        SpringBoneWind::compute_wind_axes(force_context.wind);
     force_context.wind_time = wind_time;
 
     for (size_t i = 0; i < chain.joints.size(); ++i) {
@@ -89,12 +114,17 @@ void VRMSpringBoneSimulation::_simulate_chains(
           chain, i, joint, force_context);
 
       // Update global pose from skeleton
-      if (joint.parent_idx == -1) {
-        joint.global_pose = skel->get_bone_pose(joint.bone_idx);
-      } else {
-        joint.global_pose = skel->get_bone_global_pose(joint.parent_idx) *
-                            skel->get_bone_pose(joint.bone_idx);
+      const Transform3D local_pose = skel->get_bone_pose(joint.bone_idx);
+      Transform3D parent_pose;
+      if (joint.parent_idx != -1) {
+        const bool previous_is_parent =
+            chain.uniform_bone_scale && i > 0 &&
+            chain.joints[i - 1].bone_idx == joint.parent_idx;
+        parent_pose = previous_is_parent
+                          ? chain.joints[i - 1].global_pose
+                          : skel->get_bone_global_pose(joint.parent_idx);
       }
+      joint.global_pose = parent_pose * local_pose;
 
       Vector3 origin = center_inv.xform(joint.global_pose.origin);
       Quaternion local_rot_center =
@@ -184,10 +214,20 @@ void VRMSpringBoneSimulation::_simulate_chains(
               .normalized();
       Quaternion rot_diff = SpringBonePhysics::compute_bone_rotation(
           joint.bone_axis, local_target_dir);
-      if (rot_diff != Quaternion()) {
+      joint.previous_rotation = joint.rotation;
+      if (rot_diff == Quaternion()) {
+        joint.rotation = local_pose.basis.get_rotation_quaternion();
+      } else {
         Quaternion new_rot = tf.basis.get_rotation_quaternion() * rot_diff;
         joint.global_pose.basis = Basis(new_rot).scaled(tf.basis.get_scale());
-        skel->set_bone_global_pose(joint.bone_idx, joint.global_pose);
+        if (chain.uniform_bone_scale) {
+          joint.rotation =
+              parent_pose.basis.get_rotation_quaternion().inverse() * new_rot;
+          skel->set_bone_pose_rotation(joint.bone_idx, joint.rotation);
+        } else {
+          skel->set_bone_global_pose(joint.bone_idx, joint.global_pose);
+          joint.rotation = skel->get_bone_pose_rotation(joint.bone_idx);
+        }
       }
     }
   }

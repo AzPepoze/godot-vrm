@@ -6,13 +6,31 @@ namespace godot {
 
 namespace SpringBoneWind {
 
-Vector3 compute_wind_force(const WindParams &params,
+WindAxes compute_wind_axes(const WindParams &params) {
+  WindAxes axes;
+  if (params.strength <= 0.0001f || params.direction.is_zero_approx()) {
+    return axes;
+  }
+  axes.active = true;
+  axes.direction = params.direction.normalized();
+  Vector3 perp1;
+  if (Math::abs(axes.direction.x) < 0.9f) {
+    perp1 = Vector3(1.0f, 0.0f, 0.0f).cross(axes.direction).normalized();
+  } else {
+    perp1 = Vector3(0.0f, 1.0f, 0.0f).cross(axes.direction).normalized();
+  }
+  Vector3 perp2 = axes.direction.cross(perp1).normalized();
+  axes.side = perp1 + perp2;
+  return axes;
+}
+
+Vector3 compute_wind_force(const WindParams &params, const WindAxes &axes,
                            const Vector3 &joint_position, float time,
                            int joint_seed) {
-  if (params.strength <= 0.0001f || params.direction.is_zero_approx()) {
+  if (!axes.active) {
     return Vector3();
   }
-  Vector3 wind_dir = params.direction.normalized();
+  const Vector3 &wind_dir = axes.direction;
 
   // Wave phase based on time, joint position projected along wind direction,
   // and seed
@@ -31,19 +49,11 @@ Vector3 compute_wind_force(const WindParams &params,
   float current_strength = params.strength * (1.0f + params.turbulence * wave);
 
   // Add perpendicular variation based on turbulence
-  Vector3 perp1;
-  if (Math::abs(wind_dir.x) < 0.9f) {
-    perp1 = Vector3(1.0f, 0.0f, 0.0f).cross(wind_dir).normalized();
-  } else {
-    perp1 = Vector3(0.0f, 1.0f, 0.0f).cross(wind_dir).normalized();
-  }
-  Vector3 perp2 = wind_dir.cross(perp1).normalized();
-
   float perp_phase = base_phase * 1.5f;
   float perp_wave =
       Math::sin(perp_phase) * params.turbulence * 0.2f * params.strength;
 
-  Vector3 force = wind_dir * current_strength + (perp1 + perp2) * perp_wave;
+  Vector3 force = wind_dir * current_strength + axes.side * perp_wave;
 
   // Optional gusts
   if (params.gust_interval > 0.0f && params.gust_strength > 0.0f) {

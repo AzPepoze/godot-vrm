@@ -10,6 +10,8 @@
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
+#include <algorithm>
+
 namespace godot {
 
 // ---------------------------------------------------------------------------
@@ -26,6 +28,13 @@ void VRMSpringBoneSimulation::_bind_methods() {
       DEFVAL(1.0f), DEFVAL(1.0f));
   ClassDB::bind_method(D_METHOD("step_simulation"),
                        &VRMSpringBoneSimulation::step_simulation);
+  ClassDB::bind_method(D_METHOD("set_simulation_rate", "rate"),
+                       &VRMSpringBoneSimulation::set_simulation_rate);
+  ClassDB::bind_method(D_METHOD("get_simulation_rate"),
+                       &VRMSpringBoneSimulation::get_simulation_rate);
+  ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "simulation_rate",
+                            PROPERTY_HINT_RANGE, "0,240,1,suffix:Hz"),
+               "set_simulation_rate", "get_simulation_rate");
 
   ClassDB::bind_method(D_METHOD("set_stiffness_multiplier", "multiplier"),
                        &VRMSpringBoneSimulation::set_stiffness_multiplier);
@@ -189,7 +198,21 @@ void VRMSpringBoneSimulation::update_parameters(
   body_collider_radius_multiplier = p_body_collider_radius_multiplier;
 }
 
-void VRMSpringBoneSimulation::step_simulation() { _process_modification(); }
+// One full step with the frame's delta, without the fixed rate.
+void VRMSpringBoneSimulation::step_simulation() {
+  Skeleton3D *skel = get_skeleton();
+  float delta = 0.0f;
+  if (!skel || !is_setup || !_read_frame_delta(delta)) {
+    return;
+  }
+  _step(skel, delta);
+}
+
+void VRMSpringBoneSimulation::set_simulation_rate(float p_rate) {
+  simulation_rate = std::max(p_rate, 0.0f);
+  time_since_step = 0.0f;
+  last_step_delta = 0.0f;
+}
 
 void VRMSpringBoneSimulation::setup(Array p_spring_bones,
                                     Array p_collider_groups) {
@@ -217,18 +240,31 @@ void VRMSpringBoneSimulation::setup(Array p_spring_bones,
 // ---------------------------------------------------------------------------
 void VRMSpringBoneSimulation::_process_modification() {
   Skeleton3D *skel = get_skeleton();
-  if (!skel || !is_setup) {
+  float delta = 0.0f;
+  if (!skel || !is_setup || !_read_frame_delta(delta)) {
     return;
   }
 
-  float delta = (float)get_process_delta_time();
-  if (delta <= 0.0001f) {
-    if (Engine::get_singleton()->get_time_scale() <= 0.0001) {
-      return;
-    }
-    delta = 0.016666f;
+  if (simulation_rate > 0.0f) {
+    _step_fixed(skel, delta);
+  } else {
+    _step(skel, delta);
   }
+}
 
+// False while the game time stands still.
+bool VRMSpringBoneSimulation::_read_frame_delta(float &out_delta) const {
+  out_delta = (float)get_process_delta_time();
+  if (out_delta <= 0.0001f) {
+    if (Engine::get_singleton()->get_time_scale() <= 0.0001) {
+      return false;
+    }
+    out_delta = 0.016666f;
+  }
+  return true;
+}
+
+void VRMSpringBoneSimulation::_step(Skeleton3D *skel, float delta) {
   wind_time += delta;
   _update_colliders(skel);
 
@@ -240,6 +276,42 @@ void VRMSpringBoneSimulation::_process_modification() {
   }
 
   _simulate_chains(skel, skel_global_inv, delta);
+}
+
+// Shows the pose of one fixed step ago, blended between the last two steps, so
+// the delay stays the same at every frame rate. A frame longer than the fixed
+// step takes one step with its real length.
+void VRMSpringBoneSimulation::_step_fixed(Skeleton3D *skel, float delta) {
+  const float fixed_delta = 1.0f / simulation_rate;
+  const bool is_first_step = need_reset || last_step_delta <= 0.0f;
+  time_since_step += delta;
+
+  if (is_first_step || time_since_step >= fixed_delta) {
+    last_step_delta = delta >= fixed_delta ? time_since_step : fixed_delta;
+    time_since_step = std::max(time_since_step - last_step_delta, 0.0f);
+    _step(skel, last_step_delta);
+  }
+
+  float weight = 1.0f - (fixed_delta - time_since_step) / last_step_delta;
+  if (is_first_step) {
+    for (auto &chain : chains) {
+      for (auto &joint : chain.joints) {
+        joint.previous_rotation = joint.rotation;
+      }
+    }
+  }
+  _apply_blended_rotations(skel, std::clamp(weight, 0.0f, 1.0f));
+}
+
+void VRMSpringBoneSimulation::_apply_blended_rotations(Skeleton3D *skel,
+                                                       float weight) {
+  for (const auto &chain : chains) {
+    for (const auto &joint : chain.joints) {
+      skel->set_bone_pose_rotation(
+          joint.bone_idx,
+          joint.previous_rotation.slerp(joint.rotation, weight));
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------

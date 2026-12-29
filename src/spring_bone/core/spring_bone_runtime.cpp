@@ -4,12 +4,13 @@
 
 namespace godot {
 namespace SpringBoneRuntime {
-std::vector<SpringBoneCollision::ColliderView> gather_collider_views(
+void gather_collider_views(
     const SpringBoneTypes::Chain &chain,
     const std::vector<SpringBoneTypes::Collider> &all_colliders,
     const std::vector<SpringBoneTypes::ColliderGroup> &all_groups,
-    const Transform3D &center_inv, float body_collider_radius_multiplier) {
-  std::vector<SpringBoneCollision::ColliderView> views;
+    const Transform3D &center_inv, float body_collider_radius_multiplier,
+    std::vector<SpringBoneCollision::ColliderView> &views) {
+  views.clear();
   for (int group_idx : chain.collider_group_indices) {
     if (group_idx < 0 || group_idx >= (int)all_groups.size()) {
       continue;
@@ -27,7 +28,6 @@ std::vector<SpringBoneCollision::ColliderView> gather_collider_views(
       views.push_back(view);
     }
   }
-  return views;
 }
 
 void age_impacts(std::vector<SpringBoneTypes::CollisionImpact> &impacts,

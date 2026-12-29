@@ -9,10 +9,16 @@
 namespace godot {
 void VRMSpringBoneSimulation::_update_colliders(Skeleton3D *skel) {
   Transform3D skel_global_inv = skel->get_global_transform().affine_inverse();
+  int last_bone = -1;
+  Transform3D last_bone_pose;
   for (auto &collider : all_colliders) {
     Transform3D transform;
     if (collider.bone_idx != -1) {
-      transform = skel->get_bone_global_pose(collider.bone_idx);
+      if (collider.bone_idx != last_bone) {
+        last_bone = collider.bone_idx;
+        last_bone_pose = skel->get_bone_global_pose(last_bone);
+      }
+      transform = last_bone_pose;
     } else if (collider.node) {
       transform = skel_global_inv * collider.node->get_global_transform();
     } else {

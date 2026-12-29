@@ -3,6 +3,7 @@
 
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/variant/color.hpp>
+#include <godot_cpp/variant/quaternion.hpp>
 #include <godot_cpp/variant/transform3d.hpp>
 #include <godot_cpp/variant/vector3.hpp>
 
@@ -20,6 +21,9 @@ struct Joint {
   Vector3 prev_tail;
   Transform3D initial_transform;
   Transform3D global_pose;
+  // Local pose rotations of the last two steps, blended between them.
+  Quaternion previous_rotation;
+  Quaternion rotation;
   bool env_in_contact = false;
   Vector3 env_contact_normal;
 };
@@ -67,6 +71,10 @@ struct Chain {
 
   bool enable_environment_collision = false;
   uint32_t environment_collision_mask = 1;
+
+  // False when a joint sits under non-uniform bone scale. Those chains write
+  // the full global pose, because a rotation alone can't express it.
+  bool uniform_bone_scale = true;
 };
 } // namespace SpringBoneTypes
 } // namespace godot

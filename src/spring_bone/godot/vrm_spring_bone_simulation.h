@@ -1,6 +1,7 @@
 #ifndef VRM_SPRING_BONE_SIMULATION_H
 #define VRM_SPRING_BONE_SIMULATION_H
 
+#include "spring_bone_collision.h"
 #include "spring_bone_types.h"
 
 #include <godot_cpp/classes/ref.hpp>
@@ -35,6 +36,14 @@ private:
   std::vector<SpringBoneTypes::CollisionImpact> recent_impacts;
   bool is_setup = false;
   bool need_reset = true;
+
+  // Fixed step: simulated steps per second, 0 for one step per frame.
+  float simulation_rate = 60.0f;
+  float time_since_step = 0.0f;
+  float last_step_delta = 0.0f;
+
+  // Reused every step, so no memory is allocated per frame.
+  std::vector<SpringBoneCollision::ColliderView> collider_views;
 
   float gravity_multiplier = 1.0f;
   float stiffness_multiplier = 1.0f;
@@ -86,6 +95,9 @@ public:
   void draw_gizmo(Object *p_mesh_obj, Transform3D p_skel_to_gizmo,
                   Color p_color, bool p_draw_spring_bones,
                   bool p_draw_colliders);
+
+  void set_simulation_rate(float p_rate);
+  float get_simulation_rate() const { return simulation_rate; }
 
   // Getters/Setters for Multipliers
   void set_stiffness_multiplier(float p_multiplier) {
@@ -152,10 +164,17 @@ public:
   int get_gizmo_display_mode() const { return (int)gizmo_display_mode; }
 
 private:
+  bool _read_frame_delta(float &out_delta) const;
+  void _step(Skeleton3D *skel, float delta);
+  void _step_fixed(Skeleton3D *skel, float delta);
+  void _apply_blended_rotations(Skeleton3D *skel, float weight);
   void _update_colliders(Skeleton3D *skel);
   void _reset_chains(Skeleton3D *skel, const Transform3D &skel_global_inv);
   void _simulate_chains(Skeleton3D *skel, const Transform3D &skel_global_inv,
                         float delta);
+  Transform3D _joint_parent_global(Skeleton3D *skel,
+                                   const SpringBoneTypes::Chain &chain,
+                                   size_t joint_index);
   void _query_game_object_collisions(Skeleton3D *skel,
                                      const Vector3 &origin_world,
                                      const Vector3 &tail_world, float radius,
