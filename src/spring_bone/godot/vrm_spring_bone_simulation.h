@@ -51,6 +51,7 @@ private:
   float hit_radius_multiplier = 1.0f;
   float body_collider_radius_multiplier = 1.0f;
   bool enable_body_collisions = true;
+  bool whole_bone_collision = true;
   bool simulate_in_local_space = false;
   Quaternion gravity_rotation;
   Vector3 add_force;
@@ -124,6 +125,11 @@ public:
   }
   bool get_enable_body_collisions() const { return enable_body_collisions; }
 
+  void set_whole_bone_collision(bool p_enabled) {
+    whole_bone_collision = p_enabled;
+  }
+  bool get_whole_bone_collision() const { return whole_bone_collision; }
+
   void set_simulate_in_local_space(bool p_enabled) {
     if (simulate_in_local_space != p_enabled) {
       simulate_in_local_space = p_enabled;
@@ -168,6 +174,10 @@ private:
   void _step(Skeleton3D *skel, float delta);
   void _step_fixed(Skeleton3D *skel, float delta);
   void _apply_blended_rotations(Skeleton3D *skel, float weight);
+  Transform3D _keep_bone_out(const SpringBoneTypes::Joint &joint,
+                             const Transform3D &animated_pose,
+                             const Transform3D &parent_pose, float radius,
+                             Quaternion &rotation) const;
   void _update_colliders(Skeleton3D *skel);
   void _reset_chains(Skeleton3D *skel, const Transform3D &skel_global_inv);
   void _simulate_chains(Skeleton3D *skel, const Transform3D &skel_global_inv,

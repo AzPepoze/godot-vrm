@@ -35,6 +35,12 @@ void VRMSpringBoneSimulation::_bind_methods() {
   ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "simulation_rate",
                             PROPERTY_HINT_RANGE, "0,240,1,suffix:Hz"),
                "set_simulation_rate", "get_simulation_rate");
+  ClassDB::bind_method(D_METHOD("set_whole_bone_collision", "enabled"),
+                       &VRMSpringBoneSimulation::set_whole_bone_collision);
+  ClassDB::bind_method(D_METHOD("get_whole_bone_collision"),
+                       &VRMSpringBoneSimulation::get_whole_bone_collision);
+  ADD_PROPERTY(PropertyInfo(Variant::BOOL, "whole_bone_collision"),
+               "set_whole_bone_collision", "get_whole_bone_collision");
 
   ClassDB::bind_method(D_METHOD("set_stiffness_multiplier", "multiplier"),
                        &VRMSpringBoneSimulation::set_stiffness_multiplier);
@@ -300,17 +306,6 @@ void VRMSpringBoneSimulation::_step_fixed(Skeleton3D *skel, float delta) {
     }
   }
   _apply_blended_rotations(skel, std::clamp(weight, 0.0f, 1.0f));
-}
-
-void VRMSpringBoneSimulation::_apply_blended_rotations(Skeleton3D *skel,
-                                                       float weight) {
-  for (const auto &chain : chains) {
-    for (const auto &joint : chain.joints) {
-      skel->set_bone_pose_rotation(
-          joint.bone_idx,
-          joint.previous_rotation.slerp(joint.rotation, weight));
-    }
-  }
 }
 
 // ---------------------------------------------------------------------------

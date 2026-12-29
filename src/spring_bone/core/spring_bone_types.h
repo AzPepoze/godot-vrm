@@ -75,6 +75,10 @@ struct Chain {
   // False when a joint sits under non-uniform bone scale. Those chains write
   // the full global pose, because a rotation alone can't express it.
   bool uniform_bone_scale = true;
+
+  // True when the last step left a bone close to a collider. Only these chains
+  // are checked again on the frames between steps.
+  bool is_near_body = false;
 };
 } // namespace SpringBoneTypes
 } // namespace godot

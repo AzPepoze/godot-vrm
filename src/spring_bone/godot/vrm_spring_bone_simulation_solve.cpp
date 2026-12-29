@@ -27,8 +27,6 @@ void VRMSpringBoneSimulation::_reset_chains(
         chain, skel, skel_global_inv, simulate_in_local_space);
     Transform3D center_inv = center.affine_inverse();
 
-    // The scale is read here and not in setup: reading bone poses during setup
-    // changes the poses the skeleton returns later.
     chain.uniform_bone_scale = true;
 
     // Reset tail positions to rest pose
@@ -107,6 +105,7 @@ void VRMSpringBoneSimulation::_simulate_chains(
         SpringBoneWind::compute_wind_axes(force_context.wind);
     force_context.wind_time = wind_time;
 
+    chain.is_near_body = false;
     for (size_t i = 0; i < chain.joints.size(); ++i) {
       auto &joint = chain.joints[i];
 
@@ -156,7 +155,15 @@ void VRMSpringBoneSimulation::_simulate_chains(
       // --- COLLISION SOLVE ---
 
       // 1. VRM Colliders (Spheres and Capsules attached to the body)
-      if (enable_body_collisions) {
+      if (enable_body_collisions && whole_bone_collision) {
+        const auto resolved = SpringBoneCollision::resolve_whole_bone(
+            next_tail, origin, jf.radius, joint.length, collider_views);
+        const float moved = next_tail.distance_to(joint.current_tail);
+        next_tail = resolved.tail;
+        chain.is_near_body =
+            chain.is_near_body ||
+            resolved.clearance < moved + SpringBoneConstants::NEAR_BODY_MARGIN;
+      } else if (enable_body_collisions) {
         next_tail = SpringBoneCollision::resolve_all_colliders(
             next_tail, origin, jf.radius, joint.length, collider_views);
       }
@@ -231,6 +238,79 @@ void VRMSpringBoneSimulation::_simulate_chains(
       }
     }
   }
+}
+
+void VRMSpringBoneSimulation::_apply_blended_rotations(Skeleton3D *skel,
+                                                       float weight) {
+  const SpringBoneTypes::Chain *views_chain = nullptr;
+  // At full weight the step itself is shown, and it is already out of the body.
+  const bool is_between_steps = weight < 1.0f - CMP_EPSILON;
+
+  for (const auto &chain : chains) {
+    const bool keep_out = is_between_steps && enable_body_collisions &&
+                          whole_bone_collision && chain.is_near_body &&
+                          chain.uniform_bone_scale;
+    if (keep_out && views_chain == nullptr) {
+      _update_colliders(skel);
+    }
+    if (keep_out &&
+        (views_chain == nullptr ||
+         views_chain->collider_group_indices != chain.collider_group_indices)) {
+      SpringBoneRuntime::gather_collider_views(
+          chain, all_colliders, all_collider_groups, Transform3D(),
+          body_collider_radius_multiplier, collider_views);
+      views_chain = &chain;
+    }
+
+    Transform3D parent_pose;
+    for (size_t i = 0; i < chain.joints.size(); ++i) {
+      const auto &joint = chain.joints[i];
+      Quaternion rotation =
+          joint.previous_rotation.slerp(joint.rotation, weight);
+      if (keep_out) {
+        const bool previous_is_parent =
+            i > 0 && chain.joints[i - 1].bone_idx == joint.parent_idx;
+        if (!previous_is_parent) {
+          parent_pose = joint.parent_idx == -1
+                            ? Transform3D()
+                            : skel->get_bone_global_pose(joint.parent_idx);
+        }
+        const float radius = hit_radius_multiplier * chain.hit_radius_scale *
+                             SpringBoneUtil::joint_param(chain.hit_radius, i);
+        parent_pose = _keep_bone_out(
+            joint, parent_pose * skel->get_bone_pose(joint.bone_idx),
+            parent_pose, radius, rotation);
+      }
+      skel->set_bone_pose_rotation(joint.bone_idx, rotation);
+    }
+  }
+}
+
+// Turns the shown bone out of the body and returns its global pose. The
+// simulation keeps its own pose, so nothing here feeds back into the motion.
+Transform3D VRMSpringBoneSimulation::_keep_bone_out(
+    const SpringBoneTypes::Joint &joint, const Transform3D &animated_pose,
+    const Transform3D &parent_pose, float radius, Quaternion &rotation) const {
+  const Quaternion parent_rotation =
+      parent_pose.basis.get_rotation_quaternion();
+  const Vector3 scale = animated_pose.basis.get_scale();
+  Quaternion global_rotation = parent_rotation * rotation;
+
+  const Vector3 origin = animated_pose.origin;
+  const Vector3 tail =
+      origin + global_rotation.xform(joint.bone_axis * joint.length);
+  const Vector3 kept_tail =
+      SpringBoneCollision::resolve_whole_bone(tail, origin, radius,
+                                              joint.length, collider_views)
+          .tail;
+  if (kept_tail != tail) {
+    const Vector3 target = global_rotation.xform_inv(kept_tail - origin);
+    global_rotation =
+        global_rotation * SpringBonePhysics::compute_bone_rotation(
+                              joint.bone_axis, target.normalized());
+    rotation = parent_rotation.inverse() * global_rotation;
+  }
+  return Transform3D(Basis(global_rotation).scaled(scale), origin);
 }
 
 } // namespace godot

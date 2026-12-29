@@ -62,6 +62,18 @@ Vector3 resolve_all_colliders(const Vector3 &tail, const Vector3 &origin,
                               float joint_radius, float joint_length,
                               const std::vector<ColliderView> &colliders);
 
+struct WholeBoneResult {
+  Vector3 tail;
+  // Smallest gap left between the bone and a collider.
+  float clearance = 0.0f;
+};
+
+// Keeps the whole bone out of the colliders, not only its tail. A bone that
+// starts inside a collider may not go deeper than its start.
+WholeBoneResult resolve_whole_bone(const Vector3 &tail, const Vector3 &origin,
+                                   float joint_radius, float joint_length,
+                                   const std::vector<ColliderView> &colliders);
+
 } // namespace SpringBoneCollision
 
 } // namespace godot
