@@ -14,7 +14,7 @@
 | Feature                   | Status | Details                                                                |
 | ------------------------- | :----: | ---------------------------------------------------------------------- |
 | Core Physics              |   ✅   | High-performance C++ GDExtension physics                               |
-| Body Collision            |   ✅   | Keeps the whole hair bone out of the body, see [Hair physics](hair-physics.md) |
+| Body Collision            |   ✅   | Keeps the whole bone out of the body, see [Spring bones](spring-bones.md) |
 | Wind Support              |   ✅   | Direction, strength, turbulence, frequency                             |
 | Environment Collision     |   ✅   | Capsule queries against Godot's physics environment. Can be toggled.   |
 | Group Multipliers         |   ✅   | Per-instance hit radius scaling for specific groups (e.g. Hair, Skirt) |
