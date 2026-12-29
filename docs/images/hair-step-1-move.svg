@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="'Segoe UI',Helvetica,Arial,sans-serif" role="img"><title>Gravity, wind and stiffness move each hair bone</title><defs><marker id="a58a9e0" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#58a9e0"/></marker><marker id="aff6b6b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6b6b"/></marker><marker id="affe08a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffe08a"/></marker><marker id="a9aa6b2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa6b2"/></marker><marker id="aff8ad8" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff8ad8"/></marker></defs><rect x="1" y="1" width="898" height="358" rx="16" fill="#181818" stroke="#2f3640" stroke-width="2"/>
+<rect x="-66" y="-66" width="162.0" height="132" rx="66" transform="translate(250.0 95.0) rotate(90.00)" fill="#39424e" fill-opacity="1" stroke="#4d5866" stroke-width="2"/>
+<line x1="306.0" y1="84.0" x2="320.1" y2="140.3" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="0.28"/>
+<line x1="320.1" y1="140.3" x2="323.0" y2="198.2" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="0.28"/>
+<line x1="323.0" y1="198.2" x2="323.0" y2="256.2" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="0.28"/>
+<line x1="323.0" y1="256.2" x2="323.0" y2="314.2" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="0.28"/>
+<circle cx="306.0" cy="84.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="0.28"/>
+<circle cx="320.1" cy="140.3" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="0.28"/>
+<circle cx="323.0" cy="198.2" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="0.28"/>
+<circle cx="323.0" cy="256.2" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="0.28"/>
+<circle cx="323.0" cy="314.2" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="0.28"/>
+<line x1="306.0" y1="84.0" x2="336.6" y2="133.3" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<line x1="336.6" y1="133.3" x2="370.5" y2="180.4" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<line x1="370.5" y1="180.4" x2="408.0" y2="224.6" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<line x1="408.0" y1="224.6" x2="449.0" y2="265.6" stroke="#ffe08a" stroke-width="7" stroke-linecap="round" opacity="1"/>
+<circle cx="306.0" cy="84.0" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="336.6" cy="133.3" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="370.5" cy="180.4" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="408.0" cy="224.6" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<circle cx="449.0" cy="265.6" r="6.6" fill="#181818" stroke="#ffe08a" stroke-width="3" opacity="1"/>
+<path d="M340.9 343.7A262 262 0 0 0 446.8 305.0" fill="none" stroke="#9aa6b2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="1" stroke-dasharray="6 7" marker-end="url(#a9aa6b2)"/>
+<text x="307.0" y="320.2" font-size="18" fill="#9aa6b2" text-anchor="end" font-weight="400">before</text>
+<text x="467.0" y="271.6" font-size="18" fill="#ffe08a" text-anchor="start" font-weight="400">after</text>
+<line x1="596.0" y1="62.0" x2="596.0" y2="104.0" stroke="#58a9e0" stroke-width="5" stroke-linecap="round" opacity="1" marker-end="url(#a58a9e0)"/>
+<text x="640.0" y="80.0" font-size="22" fill="#e8edf2" text-anchor="start" font-weight="700">Gravity</text>
+<text x="640.0" y="106.0" font-size="18" fill="#9aa6b2" text-anchor="start" font-weight="400">pulls it down</text>
+<line x1="574.0" y1="170.0" x2="616.0" y2="170.0" stroke="#58a9e0" stroke-width="5" stroke-linecap="round" opacity="1" marker-end="url(#a58a9e0)"/>
+<text x="640.0" y="172.0" font-size="22" fill="#e8edf2" text-anchor="start" font-weight="700">Wind</text>
+<text x="640.0" y="198.0" font-size="18" fill="#9aa6b2" text-anchor="start" font-weight="400">blows it to the side</text>
+<path d="M616 246A24 24 0 1 0 612 288" fill="none" stroke="#58a9e0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="1" marker-end="url(#a58a9e0)"/>
+<text x="640.0" y="264.0" font-size="22" fill="#e8edf2" text-anchor="start" font-weight="700">Stiffness</text>
+<text x="640.0" y="290.0" font-size="18" fill="#9aa6b2" text-anchor="start" font-weight="400">turns it back to its own shape</text>
+</svg>
