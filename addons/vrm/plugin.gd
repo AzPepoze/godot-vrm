@@ -59,6 +59,11 @@ func register_import_settings() -> void:
             "hint": PROPERTY_HINT_NONE,
             "default": true,
         },
+        "vrm/import/fit_colliders": {
+            "type": TYPE_BOOL,
+            "hint": PROPERTY_HINT_NONE,
+            "default": true,
+        },
         "vrm/import/v1_rotate_180": {
             "type": TYPE_BOOL,
             "hint": PROPERTY_HINT_NONE,

@@ -2,6 +2,7 @@
 #define SPRING_BONE_FORCES_H
 
 #include "spring_bone_types.h"
+#include "spring_bone_wind.h"
 
 #include <godot_cpp/variant/quaternion.hpp>
 #include <godot_cpp/variant/transform3d.hpp>
@@ -24,14 +25,11 @@ struct ForceContext {
   float drag_multiplier = 1.0f;
   float hit_radius_multiplier = 1.0f;
   float gravity_multiplier = 1.0f;
-  Quaternion gravity_rotation;
+  // Turns a gravity direction into the chain's center space.
+  Quaternion gravity_to_center;
   Vector3 add_force;
-  Quaternion center_rot_inv;
-  Transform3D skel_global_inv;
-  Vector3 wind_direction;
-  float wind_strength = 0.0f;
-  float wind_turbulence = 0.0f;
-  float wind_frequency = 1.0f;
+  SpringBoneWind::WindParams wind;
+  SpringBoneWind::WindAxes wind_axes;
   float wind_time = 0.0f;
 };
 

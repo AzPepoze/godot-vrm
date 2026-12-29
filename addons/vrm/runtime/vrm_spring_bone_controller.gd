@@ -136,6 +136,7 @@ var is_child_of_vrm: bool = false
 var _parent_ref: Node = null
 var spring_bone_adapter: RefCounted = null
 var _gizmo: MeshInstance3D = null
+var _is_gizmo_drawn: bool = false
 var _settings: VRMSettings = null
 
 
@@ -232,25 +233,37 @@ func _update_adapter() -> void:
 
 func _process(_delta: float):
     if _gizmo != null and spring_bone_adapter != null:
-        var skel_to_gizmo: Transform3D = (
-            _gizmo.global_transform.affine_inverse() * skel.global_transform
-        )
-        spring_bone_adapter.draw_gizmo(
-            _gizmo.mesh,
-            skel_to_gizmo,
-            gizmo_spring_bone_color,
-            gizmo_spring_bone,
-            gizmo_show_body_collisions,
-            gizmo_display_mode
-        )
-
-        if gizmo_show_wind and _settings != null:
-            _draw_wind_arrow(_gizmo.mesh, _settings.wind_direction, gizmo_wind_color, skel_to_gizmo)
+        _update_gizmo()
 
     if is_child_of_vrm and _parent_ref != null:
         var val_default_springbone_center = _parent_ref.get("default_springbone_center")
         if val_default_springbone_center != null:
             default_springbone_center = val_default_springbone_center
+
+
+# Draws only while a gizmo option is on, and clears the mesh once when the last one goes off.
+func _update_gizmo() -> void:
+    if not (gizmo_spring_bone or gizmo_show_body_collisions or gizmo_show_wind):
+        if _is_gizmo_drawn:
+            _gizmo.mesh.clear_surfaces()
+            _is_gizmo_drawn = false
+        return
+
+    _is_gizmo_drawn = true
+    var skel_to_gizmo: Transform3D = (
+        _gizmo.global_transform.affine_inverse() * skel.global_transform
+    )
+    spring_bone_adapter.draw_gizmo(
+        _gizmo.mesh,
+        skel_to_gizmo,
+        gizmo_spring_bone_color,
+        gizmo_spring_bone,
+        gizmo_show_body_collisions,
+        gizmo_display_mode
+    )
+
+    if gizmo_show_wind and _settings != null:
+        _draw_wind_arrow(_gizmo.mesh, _settings.wind_direction, gizmo_wind_color, skel_to_gizmo)
 
 
 func _draw_wind_arrow(

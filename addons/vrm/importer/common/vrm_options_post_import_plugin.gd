@@ -49,6 +49,11 @@ func _get_import_options(path: String):
         )
         add_import_option_advanced(
             TYPE_BOOL,
+            "vrm/fit_colliders",
+            true
+        )
+        add_import_option_advanced(
+            TYPE_BOOL,
             "vrm/v1_rotate_180",
             true
         )

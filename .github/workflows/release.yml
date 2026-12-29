@@ -62,6 +62,9 @@ jobs:
                            scons-${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.precision }}-${{ github.ref }}-
                            scons-${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.precision }}-
 
+               - name: Remove old binaries
+                 run: rm -rf addons/vrm/bin/libvrm_physics.*
+
                - name: Build (${{ matrix.platform }})
                  run: |
                       export SCONS_CACHE=${{ github.workspace }}/.scons_cache/
@@ -90,14 +93,8 @@ jobs:
                  with:
                       path: artifacts
 
-               - name: Re-structure binaries
-                 run: |
-                      mkdir -p addons/vrm/bin
-                      rm -f addons/vrm/bin/*.so addons/vrm/bin/*.dll
-                      rm -rf addons/vrm/bin/*.framework
-                      find artifacts -name "*.so" -exec cp {} addons/vrm/bin/ \;
-                      find artifacts -name "*.dll" -exec cp {} addons/vrm/bin/ \;
-                      find artifacts -name "*.framework" -exec cp -r {} addons/vrm/bin/ \;
+               - name: Collect binaries
+                 run: bash .github/scripts/collect_binaries.sh artifacts
 
                - name: Update plugin.cfg version
                  run: |
