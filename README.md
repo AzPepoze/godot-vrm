@@ -51,29 +51,52 @@ Pick one way. You need Godot 4.3 or newer.
 
 ### Godot Asset Library (easiest)
 
-1. Open the **AssetLib** tab in Godot and get [this asset](https://godotengine.org/asset-library/asset/5222)
-2. Enable both plugins in **Project Settings → Plugins**
+1. Open the **AssetLib** tab in Godot
+2. Search for [this asset](https://godotengine.org/asset-library/asset/5222)
+3. Download and install it
+4. Open **Project Settings → Plugins**
+5. Enable both plugins
 
 ### Manual install
 
 1. Download the latest `.zip` from the [Releases page](https://github.com/AzPepoze/godot-vrm/releases/latest)
-2. Copy `addons/vrm` and `addons/mtoon` into your project's `addons` folder — **do not rename them**
-3. Enable both plugins in **Project Settings → Plugins**
+2. Unpack it
+3. Copy `addons/vrm` and `addons/mtoon` into your project's `addons` folder — **do not rename them**
+4. Open **Project Settings → Plugins**
+5. Enable both plugins
 
 ### Git submodules
 
-```bash
-git submodule add -b vrm https://github.com/AzPepoze/godot-vrm addons/vrm
-git submodule add -b mtoon https://github.com/AzPepoze/godot-vrm addons/mtoon
-```
+1. Add both addons to your project:
 
-Then enable both plugins in **Project Settings → Plugins**. The `vrm` and `mtoon` branches are updated automatically from `main`. They are locked: a push from anyone else is refused, so make changes on `dev`.
+   ```bash
+   git submodule add -b vrm https://github.com/AzPepoze/godot-vrm addons/vrm
+   git submodule add -b mtoon https://github.com/AzPepoze/godot-vrm addons/mtoon
+   ```
+
+2. Open **Project Settings → Plugins**
+3. Enable both plugins
+
+The `vrm` and `mtoon` branches are updated automatically from `main`. They are locked: a push from anyone else is refused, so make changes on `dev`.
 
 ## Update
 
-- **Asset Library:** use the **AssetLib** tab to check for and install updates.
-- **Manual install:** download the latest release and replace the `addons/vrm` and `addons/mtoon` folders.
-- **Git submodules:**
+Use the same way you installed it.
+
+### Godot Asset Library
+
+1. Open the **AssetLib** tab in Godot
+2. Search for [this asset](https://godotengine.org/asset-library/asset/5222)
+3. Download and install it again
+
+### Manual install
+
+1. Download the latest `.zip` from the [Releases page](https://github.com/AzPepoze/godot-vrm/releases/latest)
+2. Unpack it
+3. Delete `addons/vrm` and `addons/mtoon` in your project
+4. Copy the new `addons/vrm` and `addons/mtoon` into your project's `addons` folder
+
+### Git submodules
 
 ```bash
 git submodule update --remote addons/vrm
