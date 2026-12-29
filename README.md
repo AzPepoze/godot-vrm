@@ -80,6 +80,18 @@ git submodule update --remote addons/vrm
 git submodule update --remote addons/mtoon
 ```
 
+## See the colliders
+
+Colliders are the invisible shapes that keep hair out of the body. To see them in the 3D viewport:
+
+1. Select the model's **VRMInstance** node and open its `settings`
+2. Turn on `gizmo_spring_bone` and `gizmo_show_body_collisions`
+3. Pick the drawing style with `gizmo_display_mode`:
+
+|                    Capsule                    |                      Line Circle                      |
+| :-------------------------------------------: | :---------------------------------------------------: |
+| ![Capsule](docs/images/gizmo-capsule.png) | ![Line Circle](docs/images/gizmo-line-circle.png) |
+
 ## Environment collision
 
 |                      VRM 0.0                       |                      VRM 1.0                       |
@@ -104,7 +116,7 @@ Spring bones can also collide with Godot's own physics bodies. It is off by defa
 | <img src="addons/vrm/icons/vrm_constraint.svg" width="32" height="32"> | **VRM Constraint** |
 | <img src="addons/vrm/icons/vrm_constraint_applier.svg" width="32" height="32"> | **VRM Constraint Applier** |
 
-## More
+## Learn more
 
 | Page | What is in it |
 |---|---|

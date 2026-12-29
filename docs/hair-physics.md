@@ -54,14 +54,6 @@ The model's own colliders are kept, so you can switch back at any time.
 - `VRMSettings` is in the `settings` of the model's **VRMInstance** node.
 - `VRMSpringBoneSimulation` is a node the addon creates under the skeleton when the scene runs. Change it from a script.
 
-## See the colliders
-
-In `VRMSettings`, turn on `gizmo_spring_bone` and `gizmo_show_body_collisions`. `gizmo_display_mode` picks the drawing style:
-
-|                    Capsule                    |                      Line Circle                      |
-| :-------------------------------------------: | :---------------------------------------------------: |
-| ![Capsule](images/gizmo-capsule.png) | ![Line Circle](images/gizmo-line-circle.png) |
-
 ## Good to know
 
 - **Low frame rates:** around 30 fps, fast motion can push hair up to about 1 cm into the body for a moment.
