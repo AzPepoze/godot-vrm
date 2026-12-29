@@ -64,6 +64,9 @@ jobs:
                            scons-${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.precision }}-${{ github.ref }}-
                            scons-${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.precision }}-
 
+               - name: Remove old binaries
+                 run: rm -rf addons/vrm/bin/libvrm_physics.*
+
                - name: Build (${{ matrix.platform }})
                  run: |
                       export SCONS_CACHE=${{ github.workspace }}/.scons_cache/
@@ -81,8 +84,10 @@ jobs:
 
      update:
           if: github.actor != 'github-actions[bot]' && github.ref == 'refs/heads/main'
-          name: Commit and Update Branches
+          name: Publish addon branches
           needs: build
+          concurrency:
+               group: publish-addon-branches
           runs-on: ubuntu-latest
           steps:
                - name: Checkout
@@ -90,33 +95,18 @@ jobs:
                  with:
                       fetch-depth: 0
 
-               - name: Switch to main branch
-                 run: git checkout -B main origin/main
-
                - name: Download artifacts
                  uses: actions/download-artifact@v4
                  with:
                       path: artifacts
 
-               - name: Re-structure binaries
-                 run: |
-                      mkdir -p addons/vrm/bin
-                      rm -f addons/vrm/bin/*.so addons/vrm/bin/*.dll
-                      rm -rf addons/vrm/bin/*.framework
-                      find artifacts -name "*.so" -exec cp {} addons/vrm/bin/ \;
-                      find artifacts -name "*.dll" -exec cp {} addons/vrm/bin/ \;
-                      find artifacts -name "*.framework" -exec cp -r {} addons/vrm/bin/ \;
+               - name: Collect binaries
+                 run: bash .github/scripts/collect_binaries.sh artifacts
 
-               - name: Commit and Push Binaries
+               - name: Publish vrm and mtoon branches
+                 env:
+                      GH_TOKEN: ${{ github.token }}
                  run: |
                       git config user.name "github-actions[bot]"
                       git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                      
-                      git add addons/vrm/bin/
-                      git commit -m "Auto-update compiled binaries" || echo "No changes"
-                      git push origin main
-
-               - name: Push vrm and mtoon branches
-                 env:
-                      GH_TOKEN: ${{ github.token }}
-                 run: bash .github/scripts/push_addon_branches.sh
+                      bash .github/scripts/publish_addon_branches.sh
