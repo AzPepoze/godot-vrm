@@ -8,90 +8,20 @@ on:
 
 permissions:
      contents: write
+     actions: read
 
 jobs:
-     build:
-          name: Build (${{ matrix.platform }}, ${{ matrix.target }}, ${{ matrix.precision }})
-          runs-on: ${{ matrix.os }}
-          strategy:
-               fail-fast: false
-               matrix:
-                    platform: [linux, windows, macos]
-                    target: [template_debug, template_release]
-                    precision: [single]
-                    include:
-                         - platform: linux
-                           os: ubuntu-latest
-                         - platform: windows
-                           os: ubuntu-latest
-                           scons-args: use_mingw=yes
-                         - platform: macos
-                           os: macos-latest
-                           scons-args: arch=universal
-
-          steps:
-               - name: Checkout
-                 uses: actions/checkout@v4
-                 with:
-                      submodules: recursive
-
-               - name: Setup Python
-                 uses: actions/setup-python@v5
-                 with:
-                      python-version: "3.11"
-                      cache: "pip"
-
-               - name: Install Dependencies
-                 run: |
-                      if [ "${{ matrix.platform }}" = "linux" ]; then
-                        sudo apt-get update -qq
-                        sudo apt-get install -y build-essential
-                      elif [ "${{ matrix.platform }}" = "windows" ]; then
-                        sudo apt-get update -qq
-                        sudo apt-get install -y mingw-w64
-                      fi
-                      pip install scons
-
-               - name: Cache SCons
-                 uses: actions/cache@v4
-                 with:
-                      path: |
-                           ${{ github.workspace }}/.scons_cache/
-                      key: scons-${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.precision }}-${{ github.ref }}-${{ github.sha }}
-                      restore-keys: |
-                           scons-${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.precision }}-${{ github.ref }}-
-                           scons-${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.precision }}-
-
-               - name: Remove old binaries
-                 run: rm -rf addons/vrm/bin/libvrm_physics.*
-
-               - name: Build (${{ matrix.platform }})
-                 run: |
-                      export SCONS_CACHE=${{ github.workspace }}/.scons_cache/
-                      scons platform=${{ matrix.platform }} target=${{ matrix.target }} precision=${{ matrix.precision }} ${{ matrix.scons-args }} -j$(nproc 2>/dev/null || sysctl -n hw.ncpu)
-
-               - name: Upload artifact
-                 uses: actions/upload-artifact@v4
-                 with:
-                      name: binary-${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.precision }}
-                      path: |
-                           addons/vrm/bin/*.so
-                           addons/vrm/bin/*.dll
-                           addons/vrm/bin/*.framework
-                      if-no-files-found: error
-
      publish:
           name: Package and Publish
-          needs: build
           runs-on: ubuntu-latest
           steps:
                - name: Checkout
                  uses: actions/checkout@v4
 
-               - name: Download artifacts
-                 uses: actions/download-artifact@v4
-                 with:
-                      path: artifacts
+               - name: Download the binaries built for this commit
+                 env:
+                      GH_TOKEN: ${{ github.token }}
+                 run: bash .github/scripts/download_build.sh "$GITHUB_SHA" artifacts
 
                - name: Collect binaries
                  run: bash .github/scripts/collect_binaries.sh artifacts

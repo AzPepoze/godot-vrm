@@ -44,6 +44,7 @@ jobs:
                       cache: "pip"
 
                - name: Install Dependencies
+                 timeout-minutes: 5
                  run: |
                       if [ "${{ matrix.platform }}" = "linux" ]; then
                         sudo apt-get update -qq
