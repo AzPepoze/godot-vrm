@@ -9,6 +9,8 @@ var skeleton: Skeleton3D = null
 var has_simulation: bool = false
 
 var _settings: VRMSettings = null
+var _setup_args: Array = []
+var _built_use_fitted: bool = true
 
 
 func _init(p_skeleton: Skeleton3D) -> void:
@@ -27,10 +29,14 @@ func setup_simulation(
     update_in_editor: bool,
     group_multipliers: Array = []
 ) -> void:
+    _setup_args = [
+        spring_bones, collider_groups, disable_body_collisions, update_in_editor, group_multipliers
+    ]
     if skeleton == null:
         return
 
     cleanup()
+    _built_use_fitted = _use_fitted_enabled()
 
     _setup_cpp(
         spring_bones, collider_groups, disable_body_collisions, update_in_editor, group_multipliers
@@ -107,7 +113,7 @@ func _setup_cpp(
                 continue
             var cg_copy: VRMColliderGroup = cg.duplicate()
             var colliders_copy: Array[VRMCollider] = []
-            for col in cg_copy.colliders:
+            for col in pick_colliders(cg, _use_fitted_enabled()):
                 if col == null:
                     continue
                 var col_copy: VRMCollider = col.duplicate()
@@ -185,9 +191,30 @@ func _setup_cpp(
     )
 
 
+static func pick_colliders(group: VRMColliderGroup, use_fitted: bool) -> Array:
+    if use_fitted and not group.fitted_colliders.is_empty():
+        return group.fitted_colliders
+    return group.colliders
+
+
+func _use_fitted_enabled() -> bool:
+    if _settings == null:
+        return VRMSettings.new().use_fitted_colliders
+    return _settings.use_fitted_colliders
+
+
+func _rebuild_simulation() -> void:
+    Callable(self, &"setup_simulation").callv(_setup_args)
+
+
 # gdlint: ignore=function-arguments-number
 func update_parameters(p_settings: VRMSettings) -> void:
     _settings = p_settings
+
+    # Fitted/author colliders are chosen at build time, so only this switch rebuilds.
+    if simulation and _settings and _settings.use_fitted_colliders != _built_use_fitted:
+        _rebuild_simulation()
+        return
 
     if simulation and _settings:
         simulation.set_gizmo_display_mode(_settings.gizmo_display_mode)

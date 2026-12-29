@@ -4,6 +4,7 @@ extends RefCounted
 const VRMLogger = preload("../../core/logger.gd")
 const vrm_spring_bone_controller = preload("../../runtime/vrm_spring_bone_controller.gd")
 const vrm_spring_bone_parser = preload("../common/vrm_spring_bone_parser.gd")
+const vrm_collider_fitter = preload("../common/vrm_collider_fitter.gd")
 const vrm_spring_bone_group_setting = preload("../../core/vrm_spring_bone_group_setting.gd")
 
 
@@ -64,3 +65,9 @@ static func parse_spring_bone_controller(
             gs.group_name = group_name
             group_settings.append(gs)
         spring_bone_controller.get_parent().set("springbone_group_multipliers", group_settings)
+
+    if gstate.get_additional_data(&"vrm/fit_colliders"):
+        var root: Node = spring_bone_controller
+        while root.get_parent() != null:
+            root = root.get_parent()
+        vrm_collider_fitter.fit(collider_groups, spring_bones, skeleton, root)

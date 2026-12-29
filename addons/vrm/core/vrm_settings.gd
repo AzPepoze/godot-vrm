@@ -47,6 +47,11 @@ signal settings_changed
         body_collision_radius_multiplier = value
         settings_changed.emit()
 
+@export var use_fitted_colliders: bool = true:
+    set(value):
+        use_fitted_colliders = value
+        settings_changed.emit()
+
 @export_group("Force & Gravity")
 @export var springbone_gravity_rotation: Quaternion = Quaternion.IDENTITY:
     set(value):

@@ -3,6 +3,7 @@ extends GLTFDocumentExtension
 const vrm_spring_bone_controller = preload("../../../runtime/vrm_spring_bone_controller.gd")
 const vrm_spring_bone_parser = preload("../../common/vrm_spring_bone_parser.gd")
 const vrm_collider_group = preload("../../../runtime/vrm_collider_group.gd")
+const vrm_collider_fitter = preload("../../common/vrm_collider_fitter.gd")
 const vrm_spring_bone_group_setting = preload("../../../core/vrm_spring_bone_group_setting.gd")
 const VRMLogger = preload("../../../core/logger.gd")
 
@@ -44,15 +45,18 @@ func _import_post(gstate: GLTFState, node: Node) -> Error:
 
     # Determine skeleton path from first spring bone
     var skeleton_path: NodePath = NodePath()
+    var skeleton: Skeleton3D = null
     if not spring_bones.is_empty():
         var first_bone_name = spring_bones[0].joint_nodes[0]
-        var skeleton: Skeleton3D = null
         for child in node.find_children("*", "Skeleton3D", true, false):
             if child.find_bone(first_bone_name) != -1:
                 skeleton = child
                 break
         if skeleton:
             skeleton_path = spring_bone_controller.get_path_to(skeleton)
+
+    if gstate.get_additional_data(&"vrm/fit_colliders"):
+        vrm_collider_fitter.fit(collider_groups, spring_bones, skeleton, node)
 
     spring_bone_controller.set_script(vrm_spring_bone_controller)
     spring_bone_controller.set("skeleton", skeleton_path)
