@@ -48,15 +48,9 @@ jobs:
           if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
           name: Update the Godot Asset Library
           needs: publish
-          runs-on: ubuntu-latest
           permissions:
                contents: read
-          steps:
-               - name: Checkout
-                 uses: actions/checkout@v4
-
-               - name: Send the new version
-                 env:
-                      GODOT_ASSET_LIB_USER: ${{ secrets.GODOT_ASSET_LIB_USER }}
-                      GODOT_ASSET_LIB_PASSWORD: ${{ secrets.GODOT_ASSET_LIB_PASSWORD }}
-                 run: bash .github/scripts/update_asset_library.sh "$GITHUB_REF_NAME"
+          uses: ./.github/workflows/asset_library.yml
+          with:
+               version: ${{ github.ref_name }}
+          secrets: inherit

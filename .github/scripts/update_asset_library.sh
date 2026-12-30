@@ -53,26 +53,33 @@ log_in() {
     jq -n '{username: env.GODOT_ASSET_LIB_USER, password: env.GODOT_ASSET_LIB_PASSWORD}' | post login | jq -r .token
 }
 
+# An update that still waits for a moderator is changed instead of sending a second one.
+find_waiting_edit() {
+    get "asset/edit?asset=$ASSET_ID&status=new+in_review" | jq -r '.result[0].edit_id // empty'
+}
+
+# The library empties each field of a waiting update that is not sent again, so its other changes are kept here.
 build_edit() {
-    local asset="$1"
+    local current="$1"
     jq --arg version "$VERSION" --arg download "$DOWNLOAD_URL" --arg images "$IMAGES_URL" --arg icon "$ICON" '
-        {
+        (if has("edit_id") then
+            {title, description, category_id, godot_version, cost, browse_url, issues_url} | with_entries(select(.value != null))
+        else {} end) + {
             token: env.ASSET_LIBRARY_TOKEN,
             version_string: $version,
             download_provider: "Custom",
             download_commit: $download,
             icon_url: "\($images)/\($icon)",
             previews: [
-                [.previews, $ARGS.positional] | transpose[] | {
+                [(.previews | sort_by(.preview_id | tonumber)), $ARGS.positional] | transpose[] | {
                     enabled: true,
-                    operation: "update",
-                    preview_id: .[0].preview_id,
                     type: "image",
                     link: "\($images)/\(.[1])",
                     thumbnail: "\($images)/\(.[1])"
-                }
+                } + (if .[0].edit_preview_id then {edit_preview_id: .[0].edit_preview_id}
+                    else {operation: "update", preview_id: .[0].preview_id} end)
             ]
-        }' --args "${PREVIEWS[@]}" <<<"$asset"
+        }' --args "${PREVIEWS[@]}" <<<"$current"
 }
 
 # ============================
@@ -90,21 +97,28 @@ main() {
         return
     fi
 
-    local asset waiting edit
-    asset=$(get "asset/$ASSET_ID")
-    if [ "$(jq -r .version_string <<<"$asset")" = "$VERSION" ]; then
+    [[ "$TAG" == v[0-9]* ]] || fail "Not a version tag: $TAG"
+
+    local current path waiting sent
+    path="asset/$ASSET_ID"
+    current=$(get "$path")
+    if [ "$(jq -r .version_string <<<"$current")" = "$VERSION" ]; then
         echo "The Asset Library already has $VERSION"
         return
     fi
-    waiting=$(get "asset/edit?asset=$ASSET_ID&status=new+in_review" | jq -r '.result[0].edit_id // empty')
-    [ -z "$waiting" ] || fail "An older update still waits for a moderator: ${API%/api}/asset/edit/$waiting"
-    [ "$(jq '.previews | length' <<<"$asset")" -eq "${#PREVIEWS[@]}" ] || fail "The page does not have ${#PREVIEWS[@]} pictures any more, update PREVIEWS"
+    waiting=$(find_waiting_edit)
+    if [ -n "$waiting" ]; then
+        path="asset/edit/$waiting"
+        current=$(get "$path")
+        [ "$(jq -r .status <<<"$current")" = new ] || fail "A moderator is already looking at an older update, run this again after that: ${API%/api}/$path"
+    fi
+    [ "$(jq '.previews | length' <<<"$current")" -eq "${#PREVIEWS[@]}" ] || fail "The page does not have ${#PREVIEWS[@]} pictures any more, update PREVIEWS"
     check_links
 
     ASSET_LIBRARY_TOKEN=$(log_in)
     export ASSET_LIBRARY_TOKEN
-    edit=$(build_edit "$asset" | post "asset/$ASSET_ID")
-    echo "::notice::Sent $VERSION, a moderator has to approve it: ${API%/api}/$(jq -r .url <<<"$edit")"
+    sent=$(build_edit "$current" | post "$path")
+    echo "::notice::Sent $VERSION, a moderator has to approve it: ${API%/api}/$(jq -r .url <<<"$sent")"
 }
 
 main

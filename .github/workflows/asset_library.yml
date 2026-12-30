@@ -1,0 +1,35 @@
+name: "Update Asset Library"
+
+on:
+     workflow_dispatch:
+          inputs:
+               version:
+                    description: "Released version tag, for example v2.7.0"
+                    required: true
+                    type: string
+     workflow_call:
+          inputs:
+               version:
+                    required: true
+                    type: string
+
+permissions:
+     contents: read
+
+concurrency:
+     group: asset-library
+
+jobs:
+     send:
+          name: Send the version
+          runs-on: ubuntu-latest
+          steps:
+               - name: Checkout
+                 uses: actions/checkout@v4
+
+               - name: Send the version
+                 env:
+                      VERSION: ${{ inputs.version }}
+                      GODOT_ASSET_LIB_USER: ${{ secrets.GODOT_ASSET_LIB_USER }}
+                      GODOT_ASSET_LIB_PASSWORD: ${{ secrets.GODOT_ASSET_LIB_PASSWORD }}
+                 run: bash .github/scripts/update_asset_library.sh "$VERSION"
