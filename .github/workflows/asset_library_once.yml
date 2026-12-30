@@ -1,0 +1,34 @@
+name: "Add 2.7.0 to the Asset Library Update (one time)"
+
+on:
+     push:
+          branches:
+               - dev
+          paths:
+               - ".github/workflows/asset_library_once.yml"
+
+permissions:
+     contents: read
+
+jobs:
+     send:
+          runs-on: ubuntu-latest
+          steps:
+               - name: Add the version and the download link
+                 env:
+                      GODOT_ASSET_LIB_USER: ${{ secrets.GODOT_ASSET_LIB_USER }}
+                      GODOT_ASSET_LIB_PASSWORD: ${{ secrets.GODOT_ASSET_LIB_PASSWORD }}
+                 run: |
+                      set -euo pipefail
+                      API="${API:-https://godotengine.org/asset-library/api}"
+                      EDIT=25678
+                      ZIP="https://github.com/AzPepoze/godot-vrm/releases/download/v2.7.0/godot-vrm-v2.7.0.zip"
+                      post() { curl -sS --max-time 60 -H "Content-Type: application/json" --data @- "$API/$1"; }
+                      edit=$(curl -sSf "$API/asset/edit/$EDIT")
+                      [ "$(jq -r .status <<<"$edit")" = new ] || { echo "::error::The update is no longer open"; exit 1; }
+                      curl -sSfLI -o /dev/null "$ZIP" || { echo "::error::The zip link does not work"; exit 1; }
+                      TOKEN=$(jq -n '{username: env.GODOT_ASSET_LIB_USER, password: env.GODOT_ASSET_LIB_PASSWORD}' | post login | jq -er .token) || { echo "::error::Login failed"; exit 1; }
+                      export TOKEN
+                      answer=$(jq --arg zip "$ZIP" '{token: env.TOKEN, version_string: "2.7.0", download_provider: "Custom", download_commit: $zip, icon_url}' <<<"$edit" | post "asset/edit/$EDIT")
+                      url=$(jq -er .url <<<"$answer") || { echo "::error::Refused: $(jq -r .error <<<"$answer")"; exit 1; }
+                      echo "::notice::Changed: https://godotengine.org/asset-library/$url"
